@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+:root {
+  --surface-table: #f1ece5;
+  --surface-page: #faf9f6;
+  --surface-pure: #ffffff;
+  --surface-block: #e3e2de;
+  --surface-envelope: #f5f0e8;
+  --surface-envelope-flap: #ece5da;
+  --ink-primary: #141414;
+  --ink-secondary: #383835;
+  --ink-muted: #575652;
+  --ink-on-photo: #ffffff;
+  --rule-hairline: rgba(20, 20, 20, 0.18);
+  --rule-strong: rgba(20, 20, 20, 0.42);
+  --seal-crimson: #a31621;
+  --seal-crimson-deep: #7a0e17;
+  --shadow-spread: 0 32px 84px rgba(20, 18, 15, 0.13), 0 4px 16px rgba(20, 18, 15, 0.06);
+  --shadow-envelope: 0 40px 100px rgba(0, 0, 0, 0.42), 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+html {
+  background-color: var(--surface-table);
+  color: var(--ink-primary);
+  font-size: 16px;
+}
+
+body {
+  background-color: var(--surface-table);
+  color: var(--ink-primary);
+  font-family: var(--font-body), system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: var(--font-display), "Bodoni 72", "Didot", Georgia, serif;
+}
+
+.font-script {
+  font-family: var(--font-script), "Snell Roundhand", "Brush Script MT", cursive;
+}
+
+.font-body {
+  font-family: var(--font-body), system-ui, -apple-system, sans-serif;
+}
+
+/* Monochrome editorial photo treatment */
+.editorial-photo {
+  filter: grayscale(100%) contrast(1.08) brightness(0.98);
+}
+
+/* Subtle tactile paper texture for magazine spreads */
+.paper-spread {
+  background-color: var(--surface-page);
+  box-shadow: var(--shadow-spread);
+}
+
+/* Vertical editorial headline (bottom-to-top reading like the reference) */
+.vertical-editorial {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+/* SplitText line/char overflow mask without pre-hiding content */
+.split-mask {
+  overflow: hidden;
+  display: inline-block;
+  vertical-align: top;
+}
+
+/* Envelope flap hairline crease */
+.envelope-flap-lines {
+  background-image:
+    linear-gradient(to bottom right, transparent calc(50% - 0.6px), rgba(20, 20, 20, 0.09) 50%, transparent calc(50% + 0.6px)),
+    linear-gradient(to bottom left, transparent calc(50% - 0.6px), rgba(20, 20, 20, 0.09) 50%, transparent calc(50% + 0.6px));
+  background-size: 50% 42%;
+  background-position: top left, top right;
+  background-repeat: no-repeat;
+}
+
+/* Accessible visible focus */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--ink-primary);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
