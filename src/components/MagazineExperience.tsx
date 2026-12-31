@@ -98,7 +98,8 @@ export function MagazineExperience({ kissPng = false }: { kissPng?: boolean }) {
     gsap.set(qa("[data-nav-item]"), { y: -14 });
     gsap.set(qa("[data-cover-card]"), { clipPath: "inset(100% 0% 0% 0%)" });
     gsap.set(qa("[data-cover-photo]"), { scale: 1.14 });
-    gsap.set(qa("[data-cover-script]"), { clipPath: "inset(-20% 100% -30% 0)" });
+    gsap.set(qa("[data-cover-script]"), { opacity: 1 });
+    gsap.set(qa(".cover-subtitle-word"), { opacity: 0 });
     gsap.set(qa("[data-spread]"), { clipPath: "inset(0% 0% 14% 0%)", y: 48 });
     gsap.set(qa("[data-season-block]"), { clipPath: "inset(0% 0% 100% 0%)" });
     gsap.set(qa("[data-reveal-frame]"), { clipPath: "inset(100% 0% 0% 0%)" });
@@ -243,9 +244,11 @@ export function MagazineExperience({ kissPng = false }: { kissPng?: boolean }) {
         const mastheadEl = q("[data-masthead]");
         if (mastheadEl) charsRise(mastheadEl, heroTl, 0.45);
 
-        heroTl.from(
-          "[data-cover-script]",
-          { clipPath: "inset(-35% 100% -45% -18%)", duration: 1.3, clearProps: "clipPath" },
+        // Keep each cursive word intact and unmasked so every swash remains visible.
+        heroTl.fromTo(
+          ".cover-subtitle-word",
+          { opacity: 0, y: 16 },
+          { opacity: 1, y: 0, duration: 1.1, stagger: 0.16, ease: "power3.out", clearProps: "transform,opacity" },
           0.8
         );
         heroTl.from(
@@ -707,12 +710,17 @@ export function MagazineExperience({ kissPng = false }: { kissPng?: boolean }) {
                     data-cover-script=""
                     className="cover-subtitle font-script mt-4 pr-2 text-right text-[clamp(30px,5.2vw,60px)] leading-none text-white sm:mt-5 sm:pr-4"
                   >
-                    {ISSUE_META.subtitle}
+                    {ISSUE_META.subtitle.split(" ").map((word, i, words) => (
+                      <React.Fragment key={i}>
+                        <span className="cover-subtitle-word">{word}</span>
+                        {i < words.length - 1 ? " " : null}
+                      </React.Fragment>
+                    ))}
                   </p>
                 </div>
 
                 {/* Middle: Cover Headlines (Left: New Face of Elegance / Right: Paris Couture) */}
-                <div className="my-auto grid grid-cols-2 items-end gap-4 py-6">
+                <div className="cover-headlines my-auto grid grid-cols-2 items-end gap-4 py-6">
                   <div className="space-y-0.5 text-left">
                     {COVER_COPY.leftLines.map((line) => (
                       <p

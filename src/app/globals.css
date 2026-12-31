@@ -280,7 +280,6 @@ body {
    with the barcode and the script in a two-column bottom grid. */
 @media (max-width: 767px) {
   .cover-meta-top,
-  .cover-subtitle,
   .cover-right,
   .cover-exclusive,
   .cover-kicker,
@@ -661,14 +660,75 @@ textarea:focus-visible {
   }
 }
 
-/* Spread the narrow Didone masthead across the cover so it stays readable
-   while passing behind her head. */
+/* Left-aligned cover title on the clear background, with the portrait shifted right. */
 .cover-frame { container-type: inline-size; }
-[data-masthead] {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
+.cover-frame.cover-pale { background: #dddddd; }
+.cover-frame .cover-photo-wrap { translate: 12.5% 0; }
+.cover-frame .cover-photo-wrap:not(.cover-cutout),
+.cover-frame.cover-pale .cover-photo-wrap:not(.cover-cutout) {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 5%);
+  mask-image: linear-gradient(to right, transparent 0, #000 5%);
+}
+.cover-frame .cover-overlay {
+  padding-top: 4cqw;
+  padding-left: 4.5cqw;
+  padding-right: 4.5cqw;
+}
+.cover-frame [data-masthead] {
+  display: block;
   width: 100%;
-  font-size: clamp(76px, 23cqw, 196px);
+  z-index: 3;
+  font-size: 26.5cqw;
+  letter-spacing: -0.01em;
+  line-height: 0.82;
   white-space: nowrap;
+  text-align: left;
+}
+.cover-frame .cover-subtitle {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  margin: 2.2cqw 0 0 0.3cqw;
+  padding: 0;
+  font-size: clamp(20px, 6.3cqw, 52px);
+  line-height: 1;
+  text-align: left;
+  white-space: nowrap;
+  overflow: visible;
+}
+.cover-subtitle-word { display: inline-block; overflow: visible; }
+.cover-frame .cover-headlines {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3cqw;
+}
+.cover-frame .cover-right { text-align: left; }
+.cover-frame .cover-right p { margin-left: 0; }
+.cover-frame .cover-photo-parallax [data-cover-photo] {
+  transform-origin: 0% 0%;
+}
+@media (max-width: 767px) {
+  .cover-frame .cover-photo-parallax [data-cover-photo] {
+    width: 100%;
+    height: calc(100cqw * 4 / 3);
+  }
+  .cover-frame .cover-photo-wrap:not(.cover-cutout),
+  .cover-frame.cover-pale .cover-photo-wrap:not(.cover-cutout) {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 5%);
+    mask-image: linear-gradient(to right, transparent 0, #000 5%);
+  }
+}
+
+/* Fill the taller phone cover from top to bottom. */
+@media (max-width: 767px) {
+  .cover-frame .cover-photo-wrap { translate: 9% 0; }
+  .cover-frame [data-masthead] { font-size: 25cqw; }
+  .cover-frame .cover-subtitle { font-size: clamp(20px, 6cqw, 52px); }
+  .cover-frame .cover-photo-parallax [data-cover-photo] {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 0% 0%;
+  }
 }
