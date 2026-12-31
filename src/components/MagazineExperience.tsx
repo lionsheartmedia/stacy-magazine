@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
@@ -23,15 +23,42 @@ import { LipstickKiss } from "./LipstickKiss";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
+const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
+// Text that is revealed by SplitText masks; held back (inline, never CSS) until the splits exist.
+const SPLIT_TARGETS = "[data-masthead], [data-season-script], [data-season-title], [data-script-reveal], [data-split-chars], [data-split-lines]";
+// Non-split elements whose entrance starts from opacity 0.
+const FADE_TARGETS = "[data-nav-item], [data-cover-meta-top], [data-cover-line], [data-cover-meta], [data-season-sub], [data-power-vertical], [data-index-row], [data-contact-kiss], [data-footer-item], [data-caption-reveal]";
+
 const NAV_LINKS = [
-  { label: "Cover", href: "#cover" },
-  { label: "The Season", href: "#season" },
-  { label: "Power Issue", href: "#power" },
-  { label: "Index", href: "#index" },
-  { label: "Lookbook", href: "#lookbook" },
+  { label: "Cover", href: "#cover", number: "01" },
+  { label: "Index", href: "#index", number: "02" },
+  { label: "The Season", href: "#season", number: "03" },
+  { label: "Power Issue", href: "#power", number: "04" },
+  { label: "Lookbook", href: "#lookbook", number: "05" },
+  { label: "Contact", href: "#contact", number: "06" },
 ] as const;
 
-export function MagazineExperience() {
+/** Running folio: short label, hairline rule 16px below repeating STACY · section · page. */
+function SpreadFolio({ number, name, right }: { number: string; name: string; right: string }) {
+  return (
+    <div className="spread-folio">
+      <div data-folio="" className="folio-line">
+        <span>
+          {number} · {name}
+        </span>
+        <span className="folio-right">{right}</span>
+      </div>
+      <div data-draw-rule="" className="folio-rule" aria-hidden="true">
+        <span>{MASTHEAD}</span>
+        <span>{name}</span>
+        <span>{number}</span>
+      </div>
+    </div>
+  );
+}
+
+export function MagazineExperience({ kissPng = false }: { kissPng?: boolean }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
   const indexPreviewImgRef = useRef<HTMLImageElement>(null);
@@ -39,6 +66,8 @@ export function MagazineExperience() {
   const [envelopeOpen, setEnvelopeOpen] = useState(false);
   const [activeIndexChapter, setActiveIndexChapter] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   // Lock/unlock Lenis when modals open
   useEffect(() => {
@@ -55,6 +84,28 @@ export function MagazineExperience() {
       document.body.style.overflow = "";
     };
   }, [envelopeOpen, lightboxIndex]);
+
+  // Pre-paint: park every entrance at its from-state synchronously, before the browser paints,
+  // so nothing flashes while we wait for fonts. Inline GSAP states only, no CSS pre-hiding.
+  useIsoLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const qa = (sel: string) => gsap.utils.toArray<HTMLElement>(root.querySelectorAll(sel));
+    gsap.set(qa(FADE_TARGETS), { opacity: 0 });
+    gsap.set(qa(SPLIT_TARGETS), { opacity: 0 });
+    gsap.set(qa("[data-nav-item]"), { y: -14 });
+    gsap.set(qa("[data-cover-card]"), { clipPath: "inset(100% 0% 0% 0%)" });
+    gsap.set(qa("[data-cover-photo]"), { scale: 1.14 });
+    gsap.set(qa("[data-cover-script]"), { clipPath: "inset(-20% 100% -30% 0)" });
+    gsap.set(qa("[data-spread]"), { clipPath: "inset(0% 0% 14% 0%)", y: 48 });
+    gsap.set(qa("[data-season-block]"), { clipPath: "inset(0% 0% 100% 0%)" });
+    gsap.set(qa("[data-reveal-frame]"), { clipPath: "inset(100% 0% 0% 0%)" });
+    gsap.set(qa("[data-reveal-frame] img"), { scale: 1.18 });
+    gsap.set(qa("[data-draw-rule]"), { scaleX: 0, transformOrigin: "left center" });
+    gsap.set(qa("[data-contact-envelope-card]"), { clipPath: "inset(100% 0% 0% 0%)", y: 36 });
+    gsap.set(qa("[data-folio] > *"), { opacity: 0, y: 10 });
+  }, []);
 
   // Lenis smooth scroll + GSAP ScrollTrigger + SplitText choreography
   useEffect(() => {
@@ -100,6 +151,7 @@ export function MagazineExperience() {
         const charsRise = (el: HTMLElement, tl?: gsap.core.Timeline, at: number | string = 0, trig?: Element | string) => {
           const s = SplitText.create(el, { type: "chars", mask: "chars" });
           splits.push(s);
+          gsap.set(el, { opacity: 1 });
           const vars = { yPercent: 115, duration: 1.2, stagger: 0.045, ease: "expo.out" };
           if (tl) tl.from(s.chars, vars, at);
           else gsap.from(s.chars, { ...vars, scrollTrigger: reveal(trig ?? el, "top 84%") });
@@ -116,6 +168,7 @@ export function MagazineExperience() {
           els.forEach((el, i) => {
             const s = SplitText.create(el, { type: "lines", mask: "lines" });
             splits.push(s);
+            gsap.set(el, { opacity: 1 });
             const vars = { yPercent: 110, duration: 1.1, stagger: 0.08, ease: "expo.out" };
             if (tl) tl.from(s.lines, vars, typeof at === "number" ? at + i * 0.08 : at);
             else gsap.from(s.lines, { ...vars, scrollTrigger: reveal(trig ?? el, "top 86%") });
@@ -127,6 +180,14 @@ export function MagazineExperience() {
           scope.querySelector<T>(sel);
         const qa = <T extends HTMLElement = HTMLElement>(sel: string, scope: ParentNode = root) =>
           gsap.utils.toArray<T>(scope.querySelectorAll(sel));
+
+        // Undo the pre-paint parking; the from-tweens below immediately re-apply their from-states.
+        gsap.set(
+          qa(
+            "[data-nav-item], [data-cover-meta-top], [data-cover-line], [data-cover-meta], [data-season-sub], [data-power-vertical], [data-index-row], [data-contact-kiss], [data-footer-item], [data-caption-reveal], [data-folio] > *, [data-cover-card], [data-cover-photo], [data-cover-script], [data-spread], [data-season-block], [data-reveal-frame], [data-reveal-frame] img, [data-draw-rule], [data-contact-envelope-card]"
+          ),
+          { clearProps: "opacity,transform,clipPath" }
+        );
 
         // 0. Running header: soft drop + fade, staggered
         gsap.from("[data-nav-item]", {
@@ -173,10 +234,19 @@ export function MagazineExperience() {
           { yPercent: 60, opacity: 0, duration: 1.0, stagger: 0.07, ease: "power3.out", clearProps: "transform,opacity" },
           0.9
         );
-        heroTl.from(
+        // Cover bottom meta: own trigger
+        gsap.fromTo(
           "[data-cover-meta]",
-          { y: 14, opacity: 0, duration: 0.9, stagger: 0.09, ease: "power3.out", clearProps: "transform,opacity" },
-          1.15
+          { y: 14, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.9,
+            stagger: 0.09,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: { trigger: "[data-cover-meta]", start: "top 92%", once: true },
+          }
         );
 
         // Soft parallax on the cover photo as the page scrolls away (no tilt)
@@ -241,14 +311,16 @@ export function MagazineExperience() {
         }
 
         // 3. THE POWER ISSUE — vertical title slides in along its own axis (layout rotation untouched)
-        const powerTl = gsap.timeline({ scrollTrigger: reveal("#power", "top 78%") });
-        powerTl.from("[data-power-vertical]", {
-          y: 70,
-          opacity: 0,
-          duration: 1.3,
-          stagger: 0.14,
-          ease: "expo.out",
-          clearProps: "transform,opacity",
+        //    Each element triggers on itself; stagger only applies to ones that enter together.
+        ScrollTrigger.batch("[data-power-vertical]", {
+          start: "top 85%",
+          once: true,
+          onEnter: (batch) =>
+            gsap.fromTo(
+              batch,
+              { y: 40, opacity: 0 },
+              { y: 0, opacity: 1, duration: 1.1, stagger: 0.12, ease: "expo.out", clearProps: "transform,opacity", overwrite: true }
+            ),
         });
 
         gsap.fromTo(
@@ -265,6 +337,7 @@ export function MagazineExperience() {
         qa("[data-script-reveal]").forEach((el) => {
           const s = SplitText.create(el, { type: "lines", mask: "lines" });
           splits.push(s);
+          gsap.set(el, { opacity: 1 });
           gsap.from(s.lines, {
             yPercent: 110,
             duration: 1.1,
@@ -280,6 +353,7 @@ export function MagazineExperience() {
         qa("[data-split-lines]").forEach((el) => {
           const s = SplitText.create(el, { type: "lines", mask: "lines" });
           splits.push(s);
+          gsap.set(el, { opacity: 1 });
           gsap.from(s.lines, {
             yPercent: 110,
             duration: 1.1,
@@ -316,35 +390,54 @@ export function MagazineExperience() {
           });
         });
 
-        // Index rows stagger upward
-        gsap.from("[data-index-row]", {
-          y: 28,
-          opacity: 0,
-          duration: 1.0,
-          stagger: 0.09,
-          ease: "expo.out",
-          clearProps: "transform,opacity",
-          scrollTrigger: reveal("#index", "top 75%"),
+        // Index rows: each row triggers on itself; stagger only for rows that enter together
+        ScrollTrigger.batch("[data-index-row]", {
+          start: "top 88%",
+          once: true,
+          onEnter: (batch) =>
+            gsap.fromTo(
+              batch,
+              { y: 28, opacity: 0 },
+              { y: 0, opacity: 1, duration: 1.0, stagger: 0.09, ease: "expo.out", clearProps: "transform,opacity", overwrite: true }
+            ),
         });
 
-        // Contact sealed envelope card: curtain + rise, flat
-        gsap.from("[data-contact-envelope-card]", {
-          clipPath: "inset(100% 0% 0% 0%)",
-          y: 36,
-          duration: 1.4,
-          ease: "expo.out",
-          clearProps: "clipPath,transform",
-          scrollTrigger: reveal("#contact", "top 78%"),
+        // Captions: Season credit, Index preview caption, Lookbook figcaptions — 0.08s after their image
+        qa("[data-caption-reveal]").forEach((cap) => {
+          gsap.fromTo(
+            cap,
+            { y: 16, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.8,
+              delay: 0.08,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+              scrollTrigger: reveal(cap, "top 88%"),
+            }
+          );
         });
-        gsap.from("[data-contact-kiss]", {
-          scale: 1.25,
-          opacity: 0,
-          duration: 0.9,
-          delay: 0.45,
-          ease: "expo.out",
-          clearProps: "transform,opacity",
-          scrollTrigger: reveal("#contact", "top 78%"),
-        });
+
+        // Contact sealed envelope card: curtain + rise, flat, triggered on the card itself
+        const contactCard = q("[data-contact-envelope-card]");
+        if (contactCard) {
+          const contactTl = gsap.timeline({
+            scrollTrigger: { trigger: contactCard, start: "top 85%", once: true },
+          });
+          contactTl.fromTo(
+            contactCard,
+            { clipPath: "inset(100% 0% 0% 0%)", y: 36 },
+            { clipPath: "inset(0% 0% 0% 0%)", y: 0, duration: 1.4, ease: "expo.out", clearProps: "clipPath,transform" },
+            0
+          );
+          contactTl.fromTo(
+            "[data-contact-kiss]",
+            { scale: 1.25, opacity: 0 },
+            { scale: 1, opacity: 1, duration: 0.9, ease: "expo.out", clearProps: "transform,opacity" },
+            0.3
+          );
+        }
 
         // Footer
         gsap.from("[data-footer-item]", {
@@ -408,6 +501,45 @@ export function MagazineExperience() {
     }
   };
 
+  // Compact mobile Contents menu: curtain drop + staggered rise of the rows, flat, no tilt
+  useEffect(() => {
+    const menu = menuRef.current;
+    if (!menu) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (menuOpen) {
+      gsap.set(menu, { display: "block" });
+      if (reduced) {
+        gsap.set(menu, { clipPath: "none", opacity: 1 });
+        return;
+      }
+      gsap.fromTo(menu, { clipPath: "inset(0% 0% 100% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.6, ease: "expo.out", overwrite: true });
+      gsap.fromTo(menu.querySelectorAll("[data-menu-row]"), { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.05, delay: 0.08, ease: "power3.out", overwrite: true });
+    } else if (menu.style.display !== "none") {
+      gsap.to(menu, {
+        clipPath: "inset(0% 0% 100% 0%)",
+        duration: reduced ? 0 : 0.35,
+        ease: "power3.inOut",
+        overwrite: true,
+        onComplete: () => gsap.set(menu, { display: "none" }),
+      });
+    }
+  }, [menuOpen]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    const mq = window.matchMedia("(min-width: 768px)");
+    const onMq = () => mq.matches && setMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    mq.addEventListener("change", onMq);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      mq.removeEventListener("change", onMq);
+    };
+  }, [menuOpen]);
+
   const currentChapter = INDEX_COPY.chapters[activeIndexChapter];
 
   return (
@@ -437,35 +569,78 @@ export function MagazineExperience() {
                   e.preventDefault();
                   scrollToTarget(link.href);
                 }}
-                className="text-[16px] font-medium tracking-[0.08em] uppercase text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
+                className="text-[16px] tracking-[0.08em] uppercase text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
               >
                 {link.label}
               </a>
             ))}
           </nav>
 
-          <span data-nav-item="" className="inline-flex">
-            <EraPillButton
-              label="Contact"
-              className="era-btn-solid"
-              onClick={() => setEnvelopeOpen(true)}
-            />
-          </span>
+          <div className="flex items-center gap-3">
+            <span data-nav-item="" className="inline-flex md:hidden">
+              <button
+                type="button"
+                aria-expanded={menuOpen}
+                aria-controls="mobile-contents"
+                onClick={() => setMenuOpen((v) => !v)}
+                className="contents-toggle"
+              >
+                {menuOpen ? "Close" : "Contents"}
+              </button>
+            </span>
+            <span data-nav-item="" className="inline-flex">
+              <EraPillButton
+                label="Contact"
+                className="era-btn-square"
+                onClick={() => setEnvelopeOpen(true)}
+              />
+            </span>
+          </div>
+        </div>
+
+        {/* Compact Contents menu (under md) */}
+        <div
+          ref={menuRef}
+          id="mobile-contents"
+          style={{ display: "none" }}
+          className="absolute inset-x-0 top-full border-b border-[var(--rule-hairline)] bg-[var(--surface-table)] md:hidden"
+        >
+          <nav aria-label="Contents" className="mx-auto max-w-[1360px] px-5 py-2">
+            <p data-menu-row="" className="border-b border-[var(--rule-hairline)] py-3 text-[16px] tracking-[0.06em] uppercase text-[var(--ink-muted)]">
+              {MASTHEAD} · Contents · {ISSUE_META.issueNumber}
+            </p>
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                data-menu-row=""
+                onClick={(e) => {
+                  e.preventDefault();
+                  setMenuOpen(false);
+                  scrollToTarget(link.href);
+                }}
+                className="flex items-baseline gap-4 border-b border-[var(--rule-hairline)] py-3 last:border-b-0"
+              >
+                <span className="font-display text-[18px] tracking-[0.06em] text-[var(--ink-muted)]">{link.number}</span>
+                <span className="font-display text-[26px] leading-none text-[var(--ink-primary)]">{link.label}</span>
+              </a>
+            ))}
+          </nav>
         </div>
       </header>
 
-      <main className="mx-auto flex max-w-[1360px] flex-col gap-16 px-4 py-10 sm:gap-24 sm:px-8 sm:py-16 lg:gap-28">
+      <main className="mx-auto flex max-w-[1360px] flex-col gap-10 px-0 py-6 md:gap-8 md:px-8 md:py-8">
         {/* ================================================================
             SECTION 1: HERO — THE MAGAZINE COVER (LEFT IN REFERENCE)
            ================================================================ */}
         <section
           id="cover"
           aria-label={`${MASTHEAD} Magazine Cover`}
-          className="flex flex-col items-center justify-center pt-2 pb-6 sm:pt-6"
+          className="flex flex-col items-center justify-center md:pt-4"
         >
           <div
             data-cover-meta-top=""
-            className="mb-6 flex w-full max-w-[820px] items-center justify-between text-[16px] tracking-[0.18em] uppercase text-[var(--ink-muted)]"
+            className="cover-meta-top mb-6 flex w-full max-w-[820px] items-center justify-between text-[16px] tracking-[0.18em] uppercase text-[var(--ink-muted)]"
           >
             <span>{ISSUE_META.issueNumber}</span>
             <span>{ISSUE_META.year} EDITION</span>
@@ -474,7 +649,7 @@ export function MagazineExperience() {
           {/* Physical white-bordered print cover */}
           <div
             data-cover-card=""
-            className="relative w-full max-w-[820px] bg-[var(--surface-pure)] p-3.5 shadow-[var(--shadow-spread)] sm:p-6"
+            className="cover-card relative w-full max-w-[820px] bg-[var(--surface-pure)] md:p-6"
           >
             <div className="cover-frame relative aspect-[3/4] w-full overflow-hidden bg-[#161616]">
               {/* Full-bleed monochrome beauty portrait */}
@@ -507,7 +682,7 @@ export function MagazineExperience() {
                   </h1>
                   <p
                     data-cover-script=""
-                    className="font-script -mt-2 pr-2 text-right text-[clamp(30px,5.2vw,60px)] leading-none text-white sm:-mt-4 sm:pr-4"
+                    className="cover-subtitle font-script -mt-2 pr-2 text-right text-[clamp(30px,5.2vw,60px)] leading-none text-white sm:-mt-4 sm:pr-4"
                   >
                     {ISSUE_META.subtitle}
                   </p>
@@ -527,7 +702,7 @@ export function MagazineExperience() {
                     ))}
                   </div>
 
-                  <div className="space-y-2 text-right">
+                  <div className="cover-right space-y-2 text-right">
                     <div className="space-y-0.5">
                       {COVER_COPY.rightHeadline.map((line) => (
                         <p
@@ -541,7 +716,7 @@ export function MagazineExperience() {
                     </div>
                     <p
                       data-cover-line=""
-                      className="ml-auto max-w-[240px] text-[16px] leading-[1.35] font-medium tracking-[0.06em] uppercase text-white/90"
+                      className="ml-auto max-w-[240px] text-[16px] leading-[1.35] tracking-[0.06em] uppercase text-white/90"
                     >
                       {COVER_COPY.rightQuote}
                     </p>
@@ -550,10 +725,10 @@ export function MagazineExperience() {
 
                 {/* Bottom: Barcode + Exclusive Label (Left) & Fierce & Fearless (Right) */}
                 <div className="space-y-4">
-                  <div className="flex flex-wrap items-end justify-between gap-4">
+                  <div className="cover-bottom flex flex-wrap items-end justify-between gap-4">
                     {/* Left: Exclusive label + Barcode */}
                     <div data-cover-meta="" className="space-y-2.5">
-                      <div className="text-[16px] leading-[1.2] tracking-[0.12em] uppercase text-white/90">
+                      <div className="cover-exclusive text-[16px] leading-[1.2] tracking-[0.12em] uppercase text-white/90">
                         {COVER_COPY.bottomLeftLabel.map((l) => (
                           <div key={l}>{l}</div>
                         ))}
@@ -596,7 +771,7 @@ export function MagazineExperience() {
 
                     {/* Right: Model of the Moment + Script Fierce & Fearless */}
                     <div data-cover-meta="" className="text-right">
-                      <p className="text-[16px] tracking-[0.16em] uppercase text-white/90">
+                      <p className="cover-kicker text-[16px] tracking-[0.16em] uppercase text-white/90">
                         {COVER_COPY.bottomRightKicker}
                       </p>
                       <p className="font-script text-[clamp(34px,5.5vw,58px)] leading-[1.02] text-white">
@@ -608,7 +783,7 @@ export function MagazineExperience() {
                   {/* Bottom print colophon strip */}
                   <div
                     data-cover-meta=""
-                    className="border-t border-white/30 pt-2.5 text-center text-[16px] tracking-[0.16em] uppercase text-white/85"
+                    className="cover-colophon border-t border-white/30 pt-2.5 text-center text-[16px] tracking-[0.16em] uppercase text-white/85"
                   >
                     {ISSUE_META.editionLine}
                   </div>
@@ -619,30 +794,133 @@ export function MagazineExperience() {
         </section>
 
         {/* ================================================================
-            SECTION 2: THE SEASON — TRENDS 2026 (2ND SECTION PER RYAN)
+            SECTION 2: THE INDEX — CONTENTS PAGE, RIGHT AFTER THE COVER
+           ================================================================ */}
+        <section
+          id="index"
+          data-spread=""
+          aria-labelledby="index-heading"
+          className="paper-spread relative overflow-hidden"
+        >
+          {/* Architectural pale grey right accent band */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 right-0 hidden h-full w-[34%] bg-[var(--surface-block)]/65 lg:block"
+          />
+
+          <div className="relative z-10">
+            <SpreadFolio number={INDEX_COPY.folio} name="INDEX" right="CONTENTS" />
+
+            <div className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+              <div>
+                <p data-script-reveal="" className="index-script font-script text-[clamp(40px,5.5vw,64px)] leading-none text-[var(--ink-primary)]">
+                  {INDEX_COPY.scriptPrefix}
+                </p>
+                <h2
+                  id="index-heading"
+                  data-split-chars=""
+                  className="font-display text-[clamp(56px,9vw,120px)] leading-[0.9] tracking-[0.03em] text-[var(--ink-primary)]"
+                >
+                  {INDEX_COPY.headline}
+                </h2>
+              </div>
+              <p
+                data-split-lines=""
+                className="editorial-body max-w-[380px] text-[var(--ink-secondary)]"
+              >
+                {INDEX_COPY.lead}
+              </p>
+            </div>
+
+            <div className="mag-grid items-start">
+              {/* Numbered contents list */}
+              <div className="divide-y divide-[var(--rule-hairline)] border-y border-[var(--rule-hairline)] lg:col-span-7">
+                {INDEX_COPY.chapters.map((chapter, idx) => {
+                  const isActive = idx === activeIndexChapter;
+                  return (
+                    <button
+                      key={chapter.number}
+                      type="button"
+                      data-index-row=""
+                      onMouseEnter={() => handleSelectChapter(idx)}
+                      onFocus={() => handleSelectChapter(idx)}
+                      onClick={() => scrollToTarget(chapter.target)}
+                      className={`group flex w-full cursor-pointer items-center justify-between gap-4 py-5 text-left transition-colors duration-200 ${
+                        isActive ? "text-[var(--ink-primary)]" : "text-[var(--ink-secondary)]"
+                      }`}
+                    >
+                      <div className="flex min-w-0 items-center gap-4 sm:gap-8">
+                        <span className="index-thumb lg:hidden" aria-hidden="true">
+                          <img
+                            src={chapter.image}
+                            alt=""
+                            className="editorial-photo h-full w-full object-cover"
+                          />
+                        </span>
+                        <span className="font-display text-[22px] tracking-[0.08em] text-[var(--ink-muted)] transition-colors group-hover:text-[var(--ink-primary)]">
+                          {chapter.number}
+                        </span>
+                        <div className="min-w-0">
+                          <span className="block font-display text-[26px] leading-[1.1] transition-transform duration-300 group-hover:translate-x-2 sm:text-[36px]">
+                            {chapter.title}
+                          </span>
+                          <span className="mt-1 block text-[16px] leading-[1.4] text-[var(--ink-muted)]">
+                            {chapter.subtitle}
+                          </span>
+                        </div>
+                      </div>
+
+                      <span className="shrink-0 font-display text-[18px] tracking-[0.12em] uppercase text-[var(--ink-muted)] transition-colors group-hover:text-[var(--ink-primary)]">
+                        {chapter.page}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Live editorial preview plate (desktop) */}
+              <div className="hidden space-y-4 lg:col-span-5 lg:block">
+                <div
+                  data-reveal-frame=""
+                  className="relative aspect-[3/4] w-full overflow-hidden bg-[#181818]"
+                >
+                  <img
+                    ref={indexPreviewImgRef}
+                    src={currentChapter.image}
+                    alt={currentChapter.alt}
+                    className="editorial-photo h-full w-full object-cover"
+                  />
+                </div>
+                <div data-caption-reveal="" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[16px] tracking-[0.12em] uppercase text-[var(--ink-muted)]">
+                  <span>{currentChapter.number} — {currentChapter.title}</span>
+                  <span>{currentChapter.page}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ================================================================
+            SECTION 3: THE SEASON — TRENDS 2026
            ================================================================ */}
         <section
           id="season"
           data-spread=""
           aria-labelledby="season-heading"
-          className="paper-spread relative overflow-hidden px-6 py-12 sm:px-12 sm:py-16 lg:px-16 lg:py-20"
+          className="paper-spread relative overflow-hidden"
         >
           {/* Architectural top-left pale grey vertical block from the reference */}
           <div
             data-season-block=""
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 left-8 h-[270px] w-[170px] bg-[var(--surface-block)] sm:left-14 sm:h-[330px] sm:w-[230px] lg:left-20 lg:h-[370px] lg:w-[260px]"
+            className="pointer-events-none absolute top-0 left-5 h-[220px] w-[140px] bg-[var(--surface-block)] sm:left-9 sm:h-[330px] sm:w-[230px] lg:left-9 lg:h-[370px] lg:w-[260px]"
           />
 
           <div className="relative z-10">
-            {/* Folio header */}
-            <div data-folio="" className="mb-8 flex items-center justify-between text-[16px] tracking-[0.2em] uppercase text-[var(--ink-muted)]">
-              <span>SPREAD {SEASON_COPY.folio}</span>
-              <span>{MASTHEAD} · {ISSUE_META.year}</span>
-            </div>
+            <SpreadFolio number={SEASON_COPY.folio} name="SEASON" right={`${MASTHEAD} · ${ISSUE_META.year}`} />
 
             {/* Huge script "The" + Didone "SEASON" + tracked "TRENDS 2026" */}
-            <div className="mb-12 sm:mb-16 lg:pl-8">
+            <div className="mb-10 sm:mb-14 lg:pl-8">
               <p
                 data-season-script=""
                 className="font-script mb-[-18px] text-[clamp(56px,8vw,96px)] leading-none text-[var(--ink-primary)] sm:mb-[-26px]"
@@ -664,27 +942,30 @@ export function MagazineExperience() {
               </p>
             </div>
 
-            {/* Two-column editorial spread: text left, white-suit portrait right */}
-            <div className="grid grid-cols-1 items-end gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
-              <div className="space-y-6 lg:pb-4">
+            {/* Editorial spread: text left, ivory-suit portrait right; photo first on mobile */}
+            <div className="mag-grid items-start">
+              <div className="order-2 space-y-6 lg:order-1 lg:col-span-5 lg:pt-2">
                 <div
                   data-draw-rule=""
                   className="h-px w-full bg-[var(--rule-hairline)]"
                 />
+                <blockquote data-split-lines="" className="season-pull font-display text-[var(--ink-primary)]">
+                  “{SEASON_COPY.pullQuote}”
+                </blockquote>
                 {SEASON_COPY.paragraphs.map((para, i) => (
                   <p
                     key={i}
                     data-split-lines=""
-                    className="text-[18px] leading-[1.72] text-[var(--ink-secondary)] sm:text-[19px]"
+                    className="editorial-body text-[var(--ink-secondary)]"
                   >
                     {para}
                   </p>
                 ))}
               </div>
 
-              {/* Right: Vertical photo credit + tall monochrome portrait */}
-              <div className="flex items-end gap-3 sm:gap-4">
-                <p className="vertical-editorial shrink-0 pb-2 text-[16px] tracking-[0.14em] uppercase text-[var(--ink-muted)]">
+              {/* Photo with credit: vertical beside it on desktop, horizontal caption under it on mobile */}
+              <div className="season-photo order-1 flex items-end gap-3 lg:order-2 lg:col-span-7 lg:gap-4">
+                <p data-caption-reveal="" className="season-credit vertical-editorial shrink-0 pb-2 text-[16px] tracking-[0.14em] uppercase text-[var(--ink-muted)]">
                   {SEASON_COPY.verticalCredit}
                 </p>
                 <div
@@ -703,22 +984,18 @@ export function MagazineExperience() {
         </section>
 
         {/* ================================================================
-            SECTION 3: THE POWER ISSUE (3RD SECTION PER RYAN)
+            SECTION 4: THE POWER ISSUE
            ================================================================ */}
         <section
           id="power"
           data-spread=""
           aria-labelledby="power-heading"
-          className="paper-spread relative overflow-hidden px-6 py-12 sm:px-12 sm:py-16 lg:px-16 lg:py-20"
+          className="paper-spread relative overflow-hidden"
         >
-          {/* Folio header */}
-          <div data-folio="" className="mb-10 flex items-center justify-between text-[16px] tracking-[0.2em] uppercase text-[var(--ink-muted)]">
-            <span>SPREAD {POWER_COPY.folio}</span>
-            <span>FEATURE PORTFOLIO</span>
-          </div>
+          <SpreadFolio number={POWER_COPY.folio} name="POWER" right="FEATURE PORTFOLIO" />
 
-          {/* Upper spread: Vertical rotated title + script byline on left, commanding portrait on right */}
-          <div className="grid grid-cols-1 items-stretch gap-8 md:grid-cols-[auto_1fr] md:gap-12 lg:gap-16">
+          {/* Upper spread: vertical rotated title + script byline on left, commanding 4:5 portrait on right */}
+          <div className="power-grid">
             {/* Vertical rotated masthead spine */}
             <div className="flex flex-row items-baseline justify-between gap-4 md:flex-row md:items-end md:justify-center md:gap-3 md:py-4">
               <h2
@@ -736,10 +1013,10 @@ export function MagazineExperience() {
               </p>
             </div>
 
-            {/* Large editorial portrait with subtle parallax */}
+            {/* 4:5 editorial portrait with subtle parallax */}
             <div
               data-reveal-frame=""
-              className="relative aspect-[4/5] w-full overflow-hidden bg-[var(--surface-block)] md:aspect-[5/6] md:justify-self-end lg:max-w-[633px]"
+              className="relative aspect-[4/5] w-full overflow-hidden bg-[var(--surface-block)]"
             >
               <img
                 data-power-parallax=""
@@ -751,13 +1028,13 @@ export function MagazineExperience() {
           </div>
 
           {/* Bottom: Classic two-column magazine editorial body text */}
-          <div className="mt-12 border-t border-[var(--rule-hairline)] pt-10 sm:mt-16">
-            <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-14">
+          <div className="mt-10 border-t border-[var(--rule-hairline)] pt-8 sm:mt-12">
+            <div className="mag-grid">
               {POWER_COPY.columns.map((col, idx) => (
                 <p
                   key={idx}
                   data-split-lines=""
-                  className="text-[18px] leading-[1.75] text-[var(--ink-secondary)] sm:text-[19px]"
+                  className="editorial-body text-[var(--ink-secondary)] md:col-span-6"
                 >
                   {col}
                 </p>
@@ -767,149 +1044,43 @@ export function MagazineExperience() {
         </section>
 
         {/* ================================================================
-            SECTION 4: THE INDEX — INTERACTIVE TABLE OF CONTENTS SPREAD
-           ================================================================ */}
-        <section
-          id="index"
-          data-spread=""
-          aria-labelledby="index-heading"
-          className="paper-spread relative overflow-hidden px-6 py-12 sm:px-12 sm:py-16 lg:px-16 lg:py-20"
-        >
-          {/* Architectural pale grey right accent band */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-0 right-0 hidden h-full w-[34%] bg-[var(--surface-block)]/65 lg:block"
-          />
-
-          <div className="relative z-10">
-            <div data-folio="" className="mb-10 flex items-center justify-between text-[16px] tracking-[0.2em] uppercase text-[var(--ink-muted)]">
-              <span>SPREAD {INDEX_COPY.folio}</span>
-              <span>CONTENTS</span>
-            </div>
-
-            <div className="mb-12 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-              <div>
-                <p data-script-reveal="" className="font-script mb-[-12px] text-[clamp(40px,5.5vw,64px)] leading-none text-[var(--ink-primary)]">
-                  {INDEX_COPY.scriptPrefix}
-                </p>
-                <h2
-                  id="index-heading"
-                  data-split-chars=""
-                  className="font-display text-[clamp(56px,9vw,120px)] leading-[0.9] tracking-[0.03em] text-[var(--ink-primary)]"
-                >
-                  {INDEX_COPY.headline}
-                </h2>
-              </div>
-              <p
-                data-split-lines=""
-                className="max-w-[380px] text-[18px] leading-[1.6] text-[var(--ink-secondary)]"
-              >
-                {INDEX_COPY.lead}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[1.25fr_0.75fr] lg:gap-14">
-              {/* Interactive numbered chapter list */}
-              <div className="divide-y divide-[var(--rule-hairline)] border-y border-[var(--rule-hairline)]">
-                {INDEX_COPY.chapters.map((chapter, idx) => {
-                  const isActive = idx === activeIndexChapter;
-                  return (
-                    <button
-                      key={chapter.number}
-                      type="button"
-                      data-index-row=""
-                      onMouseEnter={() => handleSelectChapter(idx)}
-                      onFocus={() => handleSelectChapter(idx)}
-                      onClick={() => scrollToTarget(chapter.target)}
-                      className={`group flex w-full cursor-pointer items-baseline justify-between gap-4 py-6 text-left transition-colors duration-200 ${
-                        isActive ? "text-[var(--ink-primary)]" : "text-[var(--ink-secondary)]"
-                      }`}
-                    >
-                      <div className="flex items-baseline gap-5 sm:gap-8">
-                        <span className="font-display text-[22px] tracking-[0.08em] text-[var(--ink-muted)] transition-colors group-hover:text-[var(--ink-primary)]">
-                          {chapter.number}
-                        </span>
-                        <div>
-                          <span className="block font-display text-[28px] leading-[1.1] transition-transform duration-300 group-hover:translate-x-2 sm:text-[36px]">
-                            {chapter.title}
-                          </span>
-                          <span className="mt-1 block text-[16px] text-[var(--ink-muted)]">
-                            {chapter.subtitle}
-                          </span>
-                        </div>
-                      </div>
-
-                      <span className="shrink-0 font-display text-[18px] tracking-[0.12em] uppercase text-[var(--ink-muted)] transition-colors group-hover:text-[var(--ink-primary)]">
-                        {chapter.page}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Live editorial preview plate */}
-              <div className="space-y-4">
-                <div
-                  data-reveal-frame=""
-                  className="relative aspect-[3/4] w-full overflow-hidden rounded-[16px] bg-[#181818]"
-                >
-                  <img
-                    ref={indexPreviewImgRef}
-                    src={currentChapter.image}
-                    alt={currentChapter.alt}
-                    className="editorial-photo h-full w-full object-cover"
-                  />
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[16px] tracking-[0.12em] uppercase text-[var(--ink-muted)]">
-                  <span>{currentChapter.number} — {currentChapter.title}</span>
-                  <span>{currentChapter.page}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ================================================================
-            SECTION 5: THE LOOKBOOK — FULL-BLEED MONOCHROME GALLERY + LIGHTBOX
+            SECTION 5: THE LOOKBOOK — MONOCHROME GALLERY + LIGHTBOX
            ================================================================ */}
         <section
           id="lookbook"
           data-spread=""
           aria-labelledby="lookbook-heading"
-          className="paper-spread relative overflow-hidden px-6 py-12 sm:px-12 sm:py-16 lg:px-16 lg:py-20"
+          className="paper-spread relative overflow-hidden"
         >
-          <div data-folio="" className="mb-10 flex items-center justify-between text-[16px] tracking-[0.2em] uppercase text-[var(--ink-muted)]">
-            <span>SPREAD {LOOKBOOK_COPY.folio}</span>
-            <span>GALLERY PLATES</span>
-          </div>
+          <SpreadFolio number={LOOKBOOK_COPY.folio} name="LOOKBOOK" right="GALLERY PLATES" />
 
-          <div className="mb-12 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <div className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div>
-              <p data-script-reveal="" className="font-script mb-[-12px] text-[clamp(40px,5.5vw,64px)] leading-none text-[var(--ink-primary)]">
+              <p data-script-reveal="" className="font-script mb-2 text-[clamp(40px,5.5vw,64px)] leading-none text-[var(--ink-primary)]">
                 {LOOKBOOK_COPY.scriptPrefix}
               </p>
               <h2
                 id="lookbook-heading"
                 data-split-chars=""
-                className="font-display text-[clamp(56px,9vw,118px)] leading-[0.9] tracking-[0.03em] text-[var(--ink-primary)]"
+                className="lookbook-title font-display leading-[0.9] tracking-[0.03em] whitespace-nowrap text-[var(--ink-primary)]"
               >
                 {LOOKBOOK_COPY.headline}
               </h2>
             </div>
             <p
               data-split-lines=""
-              className="max-w-[400px] text-[18px] leading-[1.6] text-[var(--ink-secondary)]"
+              className="editorial-body max-w-[400px] text-[var(--ink-secondary)]"
             >
               {LOOKBOOK_COPY.lead}
             </p>
           </div>
 
-          {/* Asymmetric 2x2 editorial contact sheet (16px image corner radius) */}
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:gap-12">
+          {/* Asymmetric 2x2 editorial contact sheet, square corners */}
+          <div className="mag-grid">
             {LOOKBOOK_COPY.frames.map((frame, idx) => (
               <figure
                 key={frame.id}
-                className={idx % 2 === 1 ? "sm:mt-14" : ""}
+                className={`md:col-span-6 ${idx % 2 === 1 ? "md:mt-14" : ""}`}
               >
                 <button
                   type="button"
@@ -919,20 +1090,20 @@ export function MagazineExperience() {
                 >
                   <div
                     data-reveal-frame=""
-                    className={`relative ${frame.aspect} w-full overflow-hidden rounded-[16px] bg-[var(--surface-block)]`}
+                    className={`relative ${frame.aspect} w-full overflow-hidden bg-[var(--surface-block)]`}
                   >
                     <img
                       src={frame.image}
                       alt={frame.alt}
-                      className="editorial-photo h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                      className={`editorial-photo h-full w-full ${frame.fit === "contain" ? "object-contain" : "object-cover"} transition-transform duration-700 ease-out group-hover:scale-105`}
                     />
                   </div>
-                  <figcaption className="mt-4 flex items-baseline justify-between gap-4 border-t border-[var(--rule-hairline)] pt-3">
+                  <figcaption data-caption-reveal="" className="mt-4 flex items-baseline justify-between gap-4 border-t border-[var(--rule-hairline)] pt-3">
                     <div>
                       <span className="block font-display text-[26px] leading-tight text-[var(--ink-primary)]">
                         {frame.title}
                       </span>
-                      <span className="mt-0.5 block text-[16px] text-[var(--ink-muted)]">
+                      <span className="mt-1 block text-[16px] leading-[1.5] text-[var(--ink-muted)]">
                         {frame.caption}
                       </span>
                     </div>
@@ -953,15 +1124,12 @@ export function MagazineExperience() {
           id="contact"
           data-spread=""
           aria-labelledby="contact-heading"
-          className="paper-spread relative overflow-hidden px-6 py-14 sm:px-12 sm:py-20 lg:px-16 lg:py-24"
+          className="paper-spread relative overflow-hidden"
         >
-          <div data-folio="" className="mb-10 flex items-center justify-between text-[16px] tracking-[0.2em] uppercase text-[var(--ink-muted)]">
-            <span>SPREAD {CONTACT_COPY.folio}</span>
-            <span>CORRESPONDENCE</span>
-          </div>
+          <SpreadFolio number={CONTACT_COPY.folio} name="CONTACT" right="CORRESPONDENCE" />
 
           <div className="mx-auto max-w-3xl text-center">
-            <p data-script-reveal="" className="font-script mb-[-10px] text-[clamp(42px,6vw,68px)] leading-none text-[var(--seal-crimson)]">
+            <p data-script-reveal="" className="font-script mb-1 text-[clamp(42px,6vw,68px)] leading-none text-[var(--seal-crimson)]">
               {CONTACT_COPY.scriptPrefix}
             </p>
             <h2
@@ -973,32 +1141,30 @@ export function MagazineExperience() {
             </h2>
             <p
               data-split-lines=""
-              className="mx-auto mt-6 max-w-xl text-[18px] leading-[1.7] text-[var(--ink-secondary)] sm:text-[20px]"
+              className="editorial-body mx-auto mt-6 text-[var(--ink-secondary)]"
             >
               {CONTACT_COPY.lead}
             </p>
 
-            {/* Tactile sealed envelope preview trigger */}
-            <div className="mt-12 flex justify-center">
+            {/* Sealed envelope preview trigger: kiss sits on the flap point */}
+            <div className="mt-10 flex justify-center">
               <button
                 type="button"
                 data-contact-envelope-card=""
                 onClick={() => setEnvelopeOpen(true)}
-                className="envelope-flap-lines group relative flex w-full max-w-[540px] cursor-pointer flex-col items-center justify-center border border-[var(--rule-strong)] bg-[var(--surface-envelope)] px-8 py-12 text-center shadow-[0_24px_60px_rgba(20,18,15,0.12)] transition-transform duration-500 ease-out hover:-translate-y-2 hover:shadow-[0_36px_80px_rgba(20,18,15,0.18)]"
+                aria-label="Open the envelope"
+                className="envelope-flap-lines group relative block aspect-[2/1] w-full max-w-[540px] cursor-pointer border border-[var(--rule-strong)] bg-[var(--surface-envelope)] text-center transition-transform duration-500 ease-out hover:-translate-y-2"
               >
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-3 border border-[var(--rule-hairline)]"
                 />
-                <div className="relative z-10 flex flex-col items-center">
-                  <span data-contact-kiss="" className="block"><LipstickKiss className="h-[120px] w-[160px]" /></span>
-                  <span className="mt-5 font-display text-[28px] tracking-[0.08em] uppercase text-[var(--ink-primary)]">
-                    Open the Envelope
-                  </span>
-                  <span className="mt-2 text-[16px] tracking-[0.14em] uppercase text-[var(--ink-muted)]">
-                    Click to drop correspondence card
-                  </span>
-                </div>
+                <span data-contact-kiss="" className="kiss-on-flap">
+                  <LipstickKiss png={kissPng} className="kiss-contact" />
+                </span>
+                <span className="absolute inset-x-0 bottom-[9%] font-display text-[28px] tracking-[0.08em] uppercase text-[var(--ink-primary)]">
+                  Open the Envelope
+                </span>
               </button>
             </div>
           </div>
@@ -1025,7 +1191,7 @@ export function MagazineExperience() {
       </footer>
 
       {/* Era-Publish 3D Dropping Lipstick-Kiss Envelope Modal */}
-      <EnvelopeModal open={envelopeOpen} onClose={() => setEnvelopeOpen(false)} />
+      <EnvelopeModal open={envelopeOpen} onClose={() => setEnvelopeOpen(false)} kissPng={kissPng} />
 
       {/* Monochrome Lookbook Lightbox */}
       <LightboxModal

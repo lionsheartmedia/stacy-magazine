@@ -20,6 +20,7 @@ function ensureEraEases() {
 interface EnvelopeModalProps {
   open: boolean;
   onClose: () => void;
+  kissPng?: boolean;
 }
 
 /**
@@ -30,7 +31,7 @@ interface EnvelopeModalProps {
  *          to   { scale: 1, rotateX: 0, yPercent: 0, rotate: 0 }, duration: 1.2s, ease: eraOut (0.25,1,0.5,1)
  * - Close: to   { scale: 1, rotateX: 90, yPercent: 200, rotate: 25 }, duration: 0.8s, ease: eraIn (0.5,0,0.75,0)
  */
-export function EnvelopeModal({ open, onClose }: EnvelopeModalProps) {
+export function EnvelopeModal({ open, onClose, kissPng = false }: EnvelopeModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -207,17 +208,20 @@ ${message}`
           </svg>
         </EraIconButton>
 
-        {/* Three-column postcard/envelope interior */}
-        <div className="relative z-10 grid h-full grid-cols-1 gap-8 p-8 sm:p-12 md:grid-cols-[1fr_auto_1.15fr] md:gap-10 md:p-14">
+        {/* Lipstick kiss seal, centred on the flap point */}
+        <div ref={kissRef} className="kiss-on-flap z-10">
+          <LipstickKiss png={kissPng} className="kiss-modal" />
+        </div>
+
+        {/* Two-column postcard/envelope interior */}
+        <div className="envelope-grid relative z-10 grid h-full grid-cols-1 gap-8 p-10 sm:p-12 md:grid-cols-[minmax(0,1fr)_180px_minmax(0,1.15fr)] md:gap-x-0 md:p-14">
           {/* Left column: tilted script title bleeding top-left + editorial note bottom-left */}
           <div className="flex flex-col justify-between gap-6">
-            <div className="-mt-4 -ml-3 -rotate-12 self-start sm:-mt-6 sm:-ml-6">
-              <h2 className="font-script text-[52px] leading-[0.95] text-[var(--ink-primary)] sm:text-[68px] lg:text-[78px]">
-                {CONTACT_COPY.envelopeScript}
-              </h2>
-            </div>
+            <h2 className="envelope-title self-start font-script leading-[0.95] text-[var(--ink-primary)]">
+              {CONTACT_COPY.envelopeScript}
+            </h2>
 
-            <div className="max-w-[260px] space-y-3">
+            <div className="envelope-note max-w-[260px] space-y-3">
               <p className="font-display text-[18px] tracking-[0.14em] uppercase text-[var(--ink-primary)]">
                 {MASTHEAD} · {ISSUE_META.year}
               </p>
@@ -227,23 +231,11 @@ ${message}`
             </div>
           </div>
 
-          {/* Center column: vertical divider + realistic crimson lipstick kiss seal */}
-          <div className="flex flex-row items-center justify-center gap-4 md:flex-col md:gap-5">
-            <div className="h-px flex-1 bg-[var(--rule-hairline)] md:h-auto md:w-px" />
-            <div
-              ref={kissRef}
-              className="relative flex flex-col items-center justify-center py-1"
-            >
-              <LipstickKiss className="h-[96px] w-[128px] sm:h-[112px] sm:w-[150px]" />
-              <span className="mt-1 font-display text-[16px] tracking-[0.22em] uppercase text-[var(--seal-crimson-deep)]">
-                {MASTHEAD}
-              </span>
-            </div>
-            <div className="h-px flex-1 bg-[var(--rule-hairline)] md:h-auto md:w-px" />
-          </div>
+          {/* Centre spacer: keeps both columns 20px clear of the kiss on the flap point */}
+          <div aria-hidden="true" className="envelope-spacer hidden md:block" />
 
           {/* Right column: crisp stationery form */}
-          <div className="flex flex-col justify-center">
+          <div className="envelope-form flex flex-col justify-center">
             {submitted ? (
               <div className="space-y-4 py-6">
                 <p className="font-script text-[44px] leading-none text-[var(--seal-crimson)]">
@@ -251,7 +243,7 @@ ${message}`
                 </p>
                 <p className="text-[18px] leading-[1.6] text-[var(--ink-secondary)]">
                   Your mail client has been opened with your note addressed to{" "}
-                  <span className="font-medium text-[var(--ink-primary)]">
+                  <span className="text-[var(--ink-primary)]">
                     {ISSUE_META.contactEmail}
                   </span>
                   .
@@ -275,7 +267,7 @@ ${message}`
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Your full name"
-                      className="mt-1 w-full bg-transparent text-[18px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]/60 focus:outline-none"
+                      className="mt-1 w-full bg-transparent text-[18px] text-[var(--ink-primary)] placeholder:text-[#575652] focus:outline-none"
                     />
                   </label>
 
@@ -289,7 +281,7 @@ ${message}`
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@domain.com"
-                      className="mt-1 w-full bg-transparent text-[18px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]/60 focus:outline-none"
+                      className="mt-1 w-full bg-transparent text-[18px] text-[var(--ink-primary)] placeholder:text-[#575652] focus:outline-none"
                     />
                   </label>
 
@@ -303,7 +295,7 @@ ${message}`
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       placeholder="Bookings, press, or private inquiries..."
-                      className="mt-1 w-full resize-none bg-transparent text-[18px] leading-[1.5] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]/60 focus:outline-none"
+                      className="mt-1 w-full resize-none bg-transparent text-[18px] leading-[1.5] text-[var(--ink-primary)] placeholder:text-[#575652] focus:outline-none"
                     />
                   </label>
                 </div>

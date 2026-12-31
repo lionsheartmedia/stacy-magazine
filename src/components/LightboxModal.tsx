@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { PHOTO_CREDIT, type LookbookFrame } from "@/lib/issue";
 import { EraIconButton } from "./EraButtons";
@@ -12,6 +12,8 @@ interface LightboxModalProps {
   onChangeIndex: (nextIndex: number) => void;
 }
 
+const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
 export function LightboxModal({
   frames,
   activeIndex,
@@ -20,9 +22,19 @@ export function LightboxModal({
 }: LightboxModalProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
 
   const isOpen = activeIndex !== null;
-  const activeFrame = activeIndex !== null ? frames[activeIndex] : null;
+
+  // Stays mounted through the 0.3s exit, then unmounts.
+  const [mounted, setMounted] = useState(false);
+  const [shownIndex, setShownIndex] = useState<number>(activeIndex ?? 0);
+  const wasOpen = useRef(false);
+  const prevShown = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (activeIndex !== null) setShownIndex(activeIndex);
+  }, [activeIndex]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -35,31 +47,63 @@ export function LightboxModal({
     return () => window.removeEventListener("keydown", onKey);
   }, [isOpen, activeIndex, frames.length, onClose, onChangeIndex]);
 
-  useEffect(() => {
-    if (!isOpen || !frameRef.current || !wrapRef.current) return;
+  // Open: mount. Close: play the exit, then unmount.
+  useIsoLayoutEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) return;
+    if (isOpen) {
+      setMounted(true);
+      return;
+    }
+    if (!wasOpen.current) return;
+    const wrap = wrapRef.current;
+    const frame = frameRef.current;
+    if (!wrap || !frame || prefersReduced) {
+      setMounted(false);
+      return;
+    }
+    const tl = gsap.timeline({ onComplete: () => setMounted(false) });
+    tl.to(frame, { opacity: 0, y: 12, duration: 0.3, ease: "power2.in" }, 0);
+    tl.to(wrap, { opacity: 0, duration: 0.3, ease: "power2.in" }, 0);
+    return () => {
+      tl.kill();
+    };
+  }, [isOpen]);
 
-    const ctx = gsap.context(() => {
-      gsap.from(wrapRef.current, {
-        opacity: 0,
-        duration: 0.35,
-        ease: "power2.out",
-        clearProps: "opacity",
-      });
-      gsap.from(frameRef.current, {
-        scale: 0.94,
-        y: 22,
-        opacity: 0,
-        duration: 0.55,
-        ease: "power3.out",
-        clearProps: "transform,opacity",
-      });
-    });
-    return () => ctx.revert();
-  }, [isOpen, activeIndex]);
+  // Entrance runs only when the lightbox opens, never on next/prev.
+  useIsoLayoutEffect(() => {
+    if (!mounted) {
+      wasOpen.current = false;
+      prevShown.current = null;
+      return;
+    }
+    if (!isOpen || wasOpen.current) return;
+    wasOpen.current = true;
+    prevShown.current = shownIndex;
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced || !frameRef.current || !wrapRef.current) return;
+    gsap.fromTo(wrapRef.current, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out", overwrite: true });
+    gsap.fromTo(
+      frameRef.current,
+      { scale: 0.94, y: 22, opacity: 0 },
+      { scale: 1, y: 0, opacity: 1, duration: 0.55, ease: "power3.out", overwrite: true }
+    );
+  }, [mounted, isOpen, shownIndex]);
 
-  if (!activeFrame || activeIndex === null) return null;
+  // Next/prev: crossfade the image only.
+  useIsoLayoutEffect(() => {
+    if (!mounted || !wasOpen.current) return;
+    if (prevShown.current === null || prevShown.current === shownIndex) {
+      prevShown.current = shownIndex;
+      return;
+    }
+    prevShown.current = shownIndex;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !imgRef.current) return;
+    gsap.fromTo(imgRef.current, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out", overwrite: true });
+  }, [shownIndex, mounted]);
+
+  if (!mounted) return null;
+  const activeFrame = frames[shownIndex];
+  if (!activeFrame) return null;
 
   return (
     <div
@@ -102,6 +146,7 @@ export function LightboxModal({
 
         <div className="relative h-[52dvh] min-h-0 shrink overflow-hidden rounded-[16px] bg-[#141414] sm:h-[64dvh]">
           <img
+            ref={imgRef}
             src={activeFrame.image}
             alt={activeFrame.alt}
             className="editorial-photo absolute inset-0 h-full w-full object-contain"
@@ -116,14 +161,14 @@ export function LightboxModal({
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => onChangeIndex((activeIndex - 1 + frames.length) % frames.length)}
+              onClick={() => onChangeIndex((shownIndex - 1 + frames.length) % frames.length)}
               className="cursor-pointer rounded-full border border-[var(--ink-primary)]/35 px-5 py-2 text-[16px] tracking-[0.12em] uppercase transition-colors hover:bg-[var(--ink-primary)] hover:text-white"
             >
               Prev
             </button>
             <button
               type="button"
-              onClick={() => onChangeIndex((activeIndex + 1) % frames.length)}
+              onClick={() => onChangeIndex((shownIndex + 1) % frames.length)}
               className="cursor-pointer rounded-full border border-[var(--ink-primary)]/35 px-5 py-2 text-[16px] tracking-[0.12em] uppercase transition-colors hover:bg-[var(--ink-primary)] hover:text-white"
             >
               Next
