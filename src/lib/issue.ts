@@ -28,7 +28,7 @@ export const SEASON_COPY = {
   subhead: "TRENDS 2026",
   image: "/images/season.jpg",
   imageAlt: "Editorial monochrome portrait in tailored white",
-  verticalCredit: "PHOTOGRAPH · EDITORIAL ARCHIVE",
+  verticalCredit: "PHOTOGRAPHED FOR STACY",
   paragraphs: [
     "Fashion is not for the faint-hearted. It belongs to the ones who dare to redefine beauty on their own terms. In this issue, we step into the unapologetic world of sharp tailoring, monochrome discipline, and silhouettes that command the room before a word is spoken.",
     "She walks not to be seen, but to be felt. Draped in crisp ivory and stark shadow, her presence lingers like the echo of a whispered melody. Here, we celebrate elegance as a quiet rebellion—where restraint becomes strength and precision becomes the loudest voice of all.",
@@ -126,7 +126,7 @@ export const LOOKBOOK_COPY = {
   folio: "05",
   scriptPrefix: "Monochrome Studies",
   headline: "LOOKBOOK",
-  lead: "Select any frame to inspect the full-bleed plate. All imagery is prepared for direct swap once the new portrait session lands.",
+  lead: "Select any frame to inspect the full plate.",
   frames: [
     {
       id: "plate-01",
@@ -144,7 +144,7 @@ export const LOOKBOOK_COPY = {
       caption: "Architectural shoulder line in natural daylight.",
       image: "/images/gallery-02.jpg",
       alt: "Monochrome studio fashion portrait plate 02",
-      aspect: "aspect-[4/5]",
+      aspect: "aspect-[3/4]",
     },
     {
       id: "plate-03",
@@ -153,7 +153,7 @@ export const LOOKBOOK_COPY = {
       caption: "Quiet poise captured on medium-format monochrome.",
       image: "/images/gallery-03.jpg",
       alt: "Monochrome studio fashion portrait plate 03",
-      aspect: "aspect-[4/5]",
+      aspect: "aspect-[3/4]",
     },
     {
       id: "plate-04",
@@ -175,3 +175,5 @@ export const CONTACT_COPY = {
   envelopeScript: "Write to Us",
   envelopeNote: "LEAVE YOUR DETAILS AND OUR EDITORIAL DESK WILL RESPOND WITHIN 24 HOURS.",
 } as const;
+
+export const PHOTO_CREDIT = "Photographed for STACY";

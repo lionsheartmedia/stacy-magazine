@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
-import type { LookbookFrame } from "@/lib/issue";
+import { PHOTO_CREDIT, type LookbookFrame } from "@/lib/issue";
 import { EraIconButton } from "./EraButtons";
 
 interface LightboxModalProps {
@@ -75,7 +75,7 @@ export function LightboxModal({
         onClick={(e) => e.stopPropagation()}
         className="relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-[16px] bg-[var(--surface-page)] p-4 text-[var(--ink-primary)] shadow-2xl sm:p-6"
       >
-        <div className="mb-4 flex items-center justify-between gap-4 border-b border-[var(--rule-hairline)] pb-3">
+        <div className="mb-4 flex shrink-0 items-center justify-between gap-4 border-b border-[var(--rule-hairline)] pb-3">
           <div>
             <p className="text-[16px] tracking-[0.18em] uppercase text-[var(--ink-muted)]">
               {activeFrame.number}
@@ -100,16 +100,19 @@ export function LightboxModal({
           </EraIconButton>
         </div>
 
-        <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-[16px] bg-[#141414]">
+        <div className="relative h-[52dvh] min-h-0 shrink overflow-hidden rounded-[16px] bg-[#141414] sm:h-[64dvh]">
           <img
             src={activeFrame.image}
             alt={activeFrame.alt}
-            className="editorial-photo max-h-[66vh] w-full object-contain"
+            className="editorial-photo absolute inset-0 h-full w-full object-contain"
           />
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-          <p className="text-[18px] text-[var(--ink-secondary)]">{activeFrame.caption}</p>
+        <div className="mt-4 flex shrink-0 flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-[18px] text-[var(--ink-secondary)]">{activeFrame.caption}</p>
+            <p className="mt-1 text-[16px] tracking-[0.04em] text-[var(--ink-muted)]">{PHOTO_CREDIT}</p>
+          </div>
           <div className="flex items-center gap-3">
             <button
               type="button"

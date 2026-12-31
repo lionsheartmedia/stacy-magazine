@@ -50,6 +50,18 @@ body {
   filter: grayscale(100%) contrast(1.08) brightness(0.98);
 }
 
+/* STACY portrait focal points */
+.editorial-photo[src="/images/cover.jpg"] { object-position: 50% 0%; }
+.editorial-photo[src="/images/season.jpg"] { object-position: 50% 0%; }
+.editorial-photo[src="/images/power.jpg"] { object-position: 55% 0%; }
+.editorial-photo[src="/images/index-01.jpg"] { object-position: 50% 0%; }
+.editorial-photo[src="/images/index-02.jpg"] { object-position: 60% 0%; }
+.editorial-photo[src="/images/index-03.jpg"] { object-position: 50% 50%; }
+.editorial-photo[src="/images/gallery-01.jpg"] { object-position: 55% 0%; }
+.editorial-photo[src="/images/gallery-02.jpg"] { object-position: 50% 0%; }
+.editorial-photo[src="/images/gallery-03.jpg"] { object-position: 35% 0%; }
+.editorial-photo[src="/images/gallery-04.jpg"] { object-position: 50% 0%; }
+
 /* Subtle tactile paper texture for magazine spreads */
 .paper-spread {
   background-color: var(--surface-page);
@@ -60,6 +72,48 @@ body {
 .vertical-editorial {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
+}
+
+@media (min-width: 768px) {
+  #power [data-power-vertical] {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    white-space: nowrap;
+  }
+}
+
+/* Keep close-up cover lines off the face on narrow screens. */
+@media (max-width: 639px) {
+  .cover-frame {
+    aspect-ratio: auto;
+    container-type: inline-size;
+  }
+  .cover-frame .cover-photo-wrap {
+    bottom: auto;
+    aspect-ratio: 3 / 4;
+    mask-image: linear-gradient(to bottom, #000 80%, transparent 100%);
+  }
+  .cover-frame .cover-scrim {
+    bottom: auto;
+    aspect-ratio: 3 / 4;
+  }
+  .cover-frame .cover-overlay {
+    position: relative;
+    inset: auto;
+  }
+  .cover-frame .cover-overlay > div:first-child {
+    height: calc(133.3333cqw - 20px);
+    flex: none;
+  }
+  .cover-frame .cover-overlay > div:nth-child(2) {
+    padding: 24px 0;
+    margin: 0;
+  }
+}
+
+/* Anchor hover zooms to the upper part of portrait frames. */
+#lookbook .editorial-photo {
+  transform-origin: 50% 15%;
 }
 
 /* SplitText line/char overflow mask without pre-hiding content */
@@ -216,4 +270,30 @@ textarea:focus-visible {
 /* Envelope buttons sit on the envelope paper tone */
 .envelope-buttons .era-btn {
   --btn-paper: var(--surface-envelope);
+}
+
+.cover-photo-wrap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.cover-photo-parallax {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 106%;
+}
+.cover-photo-parallax [data-cover-photo] {
+  transform-origin: 50% 35%;
+}
+
+@media (max-width: 639px) {
+  .cover-frame .cover-scrim {
+    mask-image: linear-gradient(to bottom, #000 80%, transparent 100%);
+  }
+  .cover-frame .cover-overlay > div:nth-child(2) {
+    align-items: start;
+  }
+  .cover-frame .cover-overlay > div:nth-child(2) > div:last-child > p {
+    letter-spacing: 0.02em;
+  }
 }

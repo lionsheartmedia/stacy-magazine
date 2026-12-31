@@ -12,6 +12,7 @@ import {
   ISSUE_META,
   LOOKBOOK_COPY,
   MASTHEAD,
+  PHOTO_CREDIT,
   POWER_COPY,
   SEASON_COPY,
 } from "@/lib/issue";
@@ -180,10 +181,10 @@ export function MagazineExperience() {
 
         // Soft parallax on the cover photo as the page scrolls away (no tilt)
         gsap.fromTo(
-          "[data-cover-photo]",
+          "[data-cover-parallax]",
           { yPercent: 0 },
           {
-            yPercent: 6,
+            yPercent: -5,
             ease: "none",
             scrollTrigger: { trigger: "#cover", start: "top top", end: "bottom top", scrub: 0.8 },
           }
@@ -252,9 +253,9 @@ export function MagazineExperience() {
 
         gsap.fromTo(
           "[data-power-parallax]",
-          { yPercent: -4 },
+          { yPercent: 0 },
           {
-            yPercent: 4,
+            yPercent: -10,
             ease: "none",
             scrollTrigger: { trigger: "#power", start: "top bottom", end: "bottom top", scrub: 0.9 },
           }
@@ -475,23 +476,27 @@ export function MagazineExperience() {
             data-cover-card=""
             className="relative w-full max-w-[820px] bg-[var(--surface-pure)] p-3.5 shadow-[var(--shadow-spread)] sm:p-6"
           >
-            <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#161616]">
+            <div className="cover-frame relative aspect-[3/4] w-full overflow-hidden bg-[#161616]">
               {/* Full-bleed monochrome beauty portrait */}
-              <img
-                data-cover-photo=""
-                src={COVER_COPY.image}
-                alt={COVER_COPY.imageAlt}
-                className="editorial-photo h-full w-full object-cover object-top"
-              />
+              <div className="cover-photo-wrap">
+                <div data-cover-parallax="" className="cover-photo-parallax">
+                  <img
+                    data-cover-photo=""
+                    src={COVER_COPY.image}
+                    alt={COVER_COPY.imageAlt}
+                    className="editorial-photo h-full w-full object-cover"
+                  />
+                </div>
+              </div>
 
               {/* Subtle top & bottom dark print contrast scrims (zero color gradients) */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-black/72"
+                className="cover-scrim pointer-events-none absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-black/72"
               />
 
               {/* Cover typography overlay */}
-              <div className="absolute inset-0 flex flex-col justify-between p-5 text-[var(--ink-on-photo)] sm:p-9">
+              <div className="cover-overlay absolute inset-0 flex flex-col justify-between p-5 text-[var(--ink-on-photo)] sm:p-9">
                 {/* Top: Huge Didone Masthead + Script Subtitle */}
                 <div className="relative">
                   <h1
@@ -689,7 +694,7 @@ export function MagazineExperience() {
                   <img
                     src={SEASON_COPY.image}
                     alt={SEASON_COPY.imageAlt}
-                    className="editorial-photo h-full w-full object-cover object-top"
+                    className="editorial-photo h-full w-full object-cover"
                   />
                 </div>
               </div>
@@ -734,13 +739,13 @@ export function MagazineExperience() {
             {/* Large editorial portrait with subtle parallax */}
             <div
               data-reveal-frame=""
-              className="relative aspect-[4/5] w-full overflow-hidden bg-[var(--surface-block)] md:aspect-[5/6] lg:max-h-[760px]"
+              className="relative aspect-[4/5] w-full overflow-hidden bg-[var(--surface-block)] md:aspect-[5/6] md:justify-self-end lg:max-w-[633px]"
             >
               <img
                 data-power-parallax=""
                 src={POWER_COPY.image}
                 alt={POWER_COPY.imageAlt}
-                className="editorial-photo h-[112%] w-full object-cover object-center"
+                className="editorial-photo h-[112%] w-full object-cover"
               />
             </div>
           </div>
@@ -852,10 +857,10 @@ export function MagazineExperience() {
                     ref={indexPreviewImgRef}
                     src={currentChapter.image}
                     alt={currentChapter.alt}
-                    className="editorial-photo h-full w-full object-cover object-top"
+                    className="editorial-photo h-full w-full object-cover"
                   />
                 </div>
-                <div className="flex items-center justify-between text-[16px] tracking-[0.12em] uppercase text-[var(--ink-muted)]">
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[16px] tracking-[0.12em] uppercase text-[var(--ink-muted)]">
                   <span>{currentChapter.number} — {currentChapter.title}</span>
                   <span>{currentChapter.page}</span>
                 </div>
@@ -919,7 +924,7 @@ export function MagazineExperience() {
                     <img
                       src={frame.image}
                       alt={frame.alt}
-                      className="editorial-photo h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
+                      className="editorial-photo h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                     />
                   </div>
                   <figcaption className="mt-4 flex items-baseline justify-between gap-4 border-t border-[var(--rule-hairline)] pt-3">
@@ -1007,6 +1012,7 @@ export function MagazineExperience() {
             {MASTHEAD}
           </span>
           <span data-footer-item="">{ISSUE_META.editionLine}</span>
+          <span data-footer-item="">{PHOTO_CREDIT}</span>
           <button
             type="button"
             data-footer-item=""
