@@ -699,7 +699,7 @@ export function MagazineExperience({ kissPng = false }: { kissPng?: boolean }) {
                 <div className="relative">
                   <h1
                     data-masthead=""
-                    className="font-display text-center text-[clamp(76px,17vw,196px)] leading-[0.82] tracking-[-0.01em] text-white"
+                    className="cover-masthead relative font-display text-center text-[clamp(76px,17vw,196px)] leading-[0.82] tracking-[-0.01em] text-white"
                   >
                     {MASTHEAD}
                   </h1>
@@ -812,6 +812,18 @@ export function MagazineExperience({ kissPng = false }: { kissPng?: boolean }) {
                   </div>
                 </div>
               </div>
+
+              {/* Same framing and motion as the cover photo; sits over the masthead only */}
+              <div aria-hidden="true" className="cover-photo-wrap cover-cutout pointer-events-none">
+                <div data-cover-parallax="" className="cover-photo-parallax">
+                  <img
+                    data-cover-photo=""
+                    src="/images/cover-cutout-v1.webp"
+                    alt=""
+                    className="editorial-photo h-full w-full object-cover"
+                  />
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -914,9 +926,9 @@ export function MagazineExperience({ kissPng = false }: { kissPng?: boolean }) {
                     className="editorial-photo h-full w-full object-cover"
                   />
                 </div>
-                <div data-caption-reveal="" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[16px] tracking-[0.12em] uppercase text-[var(--ink-muted)]">
-                  <span>{currentChapter.number} — {currentChapter.title}</span>
-                  <span>{currentChapter.page}</span>
+                <div data-caption-reveal="" className="index-preview-caption grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 text-[16px] tracking-[0.12em] uppercase text-[var(--ink-muted)]">
+                  <span className="text-balance">{currentChapter.number} — {currentChapter.title}</span>
+                  <span className="whitespace-nowrap text-right">{currentChapter.page}</span>
                 </div>
               </div>
             </div>

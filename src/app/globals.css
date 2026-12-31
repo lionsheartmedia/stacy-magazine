@@ -641,3 +641,34 @@ textarea:focus-visible {
 .cover-pale .cover-scrim {
   background: none;
 }
+
+/* Magazine depth: masthead passes behind her head, hair and shoulders.
+   The remaining cover lines stay above the cutout. */
+.cover-frame { isolation: isolate; }
+.cover-cutout { z-index: 2; }
+.cover-cutout img { object-position: 50% 0%; }
+[data-masthead] { position: relative; z-index: 1; }
+.cover-overlay > * { position: relative; }
+.cover-overlay > :not(:first-child),
+.cover-overlay > :first-child > .cover-subtitle { position: relative; z-index: 3; }
+
+/* Index preview caption: page number stays on the first line, aligned right */
+.index-preview-caption > :last-child { grid-column: 2; grid-row: 1; }
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .index-preview-caption {
+    letter-spacing: 0.03em;
+    column-gap: 10px;
+  }
+}
+
+/* Spread the narrow Didone masthead across the cover so it stays readable
+   while passing behind her head. */
+.cover-frame { container-type: inline-size; }
+[data-masthead] {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  width: 100%;
+  font-size: clamp(76px, 23cqw, 196px);
+  white-space: nowrap;
+}
