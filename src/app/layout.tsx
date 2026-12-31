@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { Manrope } from "next/font/google";
 import { MASTHEAD } from "@/lib/issue";
 import "./globals.css";
 
@@ -16,9 +15,12 @@ const theMoonScript = localFont({
   display: "swap",
 });
 
-const manrope = Manrope({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+// Body / UI / nav / stationery: Maison Neue Extended, the body font of era-publish.vercel.app
+const maisonNeue = localFont({
+  src: [
+    { path: "../../public/fonts/MaisonNeueExt-Book.woff2", weight: "400", style: "normal" },
+    { path: "../../public/fonts/MaisonNeueExt-Bold.woff2", weight: "700", style: "normal" },
+  ],
   variable: "--font-body",
   display: "swap",
 });
@@ -36,7 +38,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${theMoonDisplay.variable} ${theMoonScript.variable} ${manrope.variable}`}
+      className={`${theMoonDisplay.variable} ${theMoonScript.variable} ${maisonNeue.variable}`}
     >
       <body className="font-body antialiased selection:bg-[#141414] selection:text-[#faf9f6]">
         {children}

@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
 import type { LookbookFrame } from "@/lib/issue";
+import { EraIconButton } from "./EraButtons";
 
 interface LightboxModalProps {
   frames: LookbookFrame[];
@@ -84,11 +85,9 @@ export function LightboxModal({
             </h3>
           </div>
 
-          <button
-            type="button"
+          <EraIconButton
             onClick={onClose}
             aria-label="Close lightbox"
-            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--ink-primary)]/30 text-[var(--ink-primary)] transition-colors hover:bg-[var(--ink-primary)] hover:text-white"
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path
@@ -98,7 +97,7 @@ export function LightboxModal({
                 strokeLinecap="round"
               />
             </svg>
-          </button>
+          </EraIconButton>
         </div>
 
         <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-[16px] bg-[#141414]">

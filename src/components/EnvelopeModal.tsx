@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { CustomEase } from "gsap/CustomEase";
 import { CONTACT_COPY, ISSUE_META, MASTHEAD } from "@/lib/issue";
 import { LipstickKiss } from "./LipstickKiss";
+import { EraIconButton, EraPillButton } from "./EraButtons";
 
 gsap.registerPlugin(CustomEase);
 
@@ -62,7 +63,7 @@ export function EnvelopeModal({ open, onClose }: EnvelopeModalProps) {
       if (prefersReduced) {
         gsap.set(cardEl, { scale: 1, rotateX: 0, yPercent: 0, rotate: 0, opacity: 1 });
         gsap.set(overlayEl, { opacity: 1 });
-        if (kissEl) gsap.set(kissEl, { scale: 1, opacity: 0.95 });
+        if (kissEl) gsap.set(kissEl, { scale: 1, opacity: 1 });
         return;
       }
 
@@ -94,11 +95,10 @@ export function EnvelopeModal({ open, onClose }: EnvelopeModalProps) {
       if (kissEl) {
         gsap.fromTo(
           kissEl,
-          { scale: 1.22, rotate: -14, opacity: 0 },
+          { scale: 1.22, opacity: 0 },
           {
             scale: 1,
-            rotate: -8,
-            opacity: 0.96,
+            opacity: 1,
             duration: 0.55,
             delay: 0.58,
             ease: "eraOut",
@@ -183,7 +183,7 @@ ${message}`
       <div
         ref={containerRef}
         data-modal-container=""
-        className="envelope-flap-lines relative z-10 w-full max-w-[1080px] overflow-hidden bg-[var(--surface-envelope)] text-[var(--ink-primary)] shadow-[var(--shadow-envelope)] md:aspect-[2/1]"
+        className="envelope-flap-lines envelope-buttons relative z-10 w-full max-w-[1080px] overflow-hidden bg-[var(--surface-envelope)] text-[var(--ink-primary)] shadow-[var(--shadow-envelope)] md:aspect-[2/1]"
       >
         {/* Subtle envelope inner border */}
         <div
@@ -192,11 +192,10 @@ ${message}`
         />
 
         {/* Circular close button (top-right, matching era-publish) */}
-        <button
-          type="button"
+        <EraIconButton
           onClick={onClose}
           aria-label="Close contact envelope"
-          className="absolute top-5 right-5 z-20 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--ink-primary)]/35 bg-transparent text-[var(--ink-primary)] transition-colors duration-200 hover:bg-[var(--ink-primary)] hover:text-[var(--surface-envelope)] sm:top-7 sm:right-7"
+          className="absolute top-5 right-5 z-20 sm:top-7 sm:right-7"
         >
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path
@@ -206,7 +205,7 @@ ${message}`
               strokeLinecap="round"
             />
           </svg>
-        </button>
+        </EraIconButton>
 
         {/* Three-column postcard/envelope interior */}
         <div className="relative z-10 grid h-full grid-cols-1 gap-8 p-8 sm:p-12 md:grid-cols-[1fr_auto_1.15fr] md:gap-10 md:p-14">
@@ -235,7 +234,7 @@ ${message}`
               ref={kissRef}
               className="relative flex flex-col items-center justify-center py-1"
             >
-              <LipstickKiss className="h-[74px] w-[114px] drop-shadow-[0_2px_4px_rgba(122,14,23,0.16)] sm:h-[86px] sm:w-[132px]" />
+              <LipstickKiss className="h-[96px] w-[128px] sm:h-[112px] sm:w-[150px]" />
               <span className="mt-1 font-display text-[16px] tracking-[0.22em] uppercase text-[var(--seal-crimson-deep)]">
                 {MASTHEAD}
               </span>
@@ -257,13 +256,11 @@ ${message}`
                   </span>
                   .
                 </p>
-                <button
-                  type="button"
+                <EraPillButton
+                  label="Write Another"
                   onClick={() => setSubmitted(false)}
-                  className="mt-2 inline-flex cursor-pointer items-center rounded-full border border-[var(--ink-primary)] px-6 py-2.5 text-[16px] font-medium tracking-[0.12em] uppercase text-[var(--ink-primary)] transition-colors hover:bg-[var(--ink-primary)] hover:text-[var(--surface-envelope)]"
-                >
-                  Write Another
-                </button>
+                  className="mt-2"
+                />
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="flex h-full flex-col justify-between gap-5">
@@ -315,12 +312,7 @@ ${message}`
                   <span className="text-[16px] text-[var(--ink-muted)]">
                     Direct via {ISSUE_META.contactEmail}
                   </span>
-                  <button
-                    type="submit"
-                    className="inline-flex cursor-pointer items-center justify-center rounded-full border border-[var(--ink-primary)] px-7 py-2.5 text-[16px] font-medium tracking-[0.16em] uppercase text-[var(--ink-primary)] transition-colors duration-200 hover:bg-[var(--ink-primary)] hover:text-[var(--surface-envelope)]"
-                  >
-                    Send Note
-                  </button>
+                  <EraPillButton label="Send Note" type="submit" />
                 </div>
               </form>
             )}

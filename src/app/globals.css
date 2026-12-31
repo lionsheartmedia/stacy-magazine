@@ -93,3 +93,127 @@ textarea:focus-visible {
     scroll-behavior: auto;
   }
 }
+
+/* AI lipstick kiss photo blended onto paper */
+.kiss-print {
+  mix-blend-mode: multiply;
+  object-fit: contain;
+  display: block;
+}
+
+/* era-publish [hover-btn] fill: rises from the bottom, radius 100% -> 0, 0.8s cubic-bezier(0.76,0,0.24,1) */
+.era-btn {
+  --btn-dur: 0.8s;
+  --btn-ease: cubic-bezier(0.76, 0, 0.24, 1);
+  --btn-ink: var(--ink-primary);
+  --btn-paper: var(--surface-page);
+  --btn-text-c: var(--btn-ink);
+  --btn-bg-t: 100%;
+  --btn-bg-br: 100%;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 40px;
+  color: var(--btn-text-c);
+  background: transparent;
+  isolation: isolate;
+}
+/* keep Tailwind positioning utilities working on buttons (close X is absolutely placed) */
+.era-btn.absolute { position: absolute; }
+.era-btn.fixed { position: fixed; }
+.era-btn-pill {
+  height: 44px;
+  padding: 0 24px;
+  font-size: 16px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.era-btn-ico {
+  width: 40px;
+  height: 40px;
+  padding: 12px;
+}
+.era-btn-label {
+  position: relative;
+  z-index: 1;
+  display: block;
+  overflow: clip;
+}
+.era-btn-label-text {
+  position: relative;
+  z-index: 0;
+  display: block;
+  color: var(--btn-text-c);
+  transition: color var(--btn-dur) var(--btn-ease);
+}
+.era-btn-label [data-era-label] span {
+  display: inline-block;
+}
+.era-btn-label-text.is-2 {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 2;
+}
+.era-btn-ico-wrap {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  color: var(--btn-text-c);
+  transition: color var(--btn-dur) var(--btn-ease);
+}
+.era-btn-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: clip;
+  border: 1px solid var(--btn-ink);
+  border-radius: 40px;
+  pointer-events: none;
+}
+.era-btn-fill {
+  position: absolute;
+  top: var(--btn-bg-t);
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--btn-ink);
+  border-radius: var(--btn-bg-br);
+  transition: top var(--btn-dur) var(--btn-ease), border-radius var(--btn-dur) var(--btn-ease);
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 992px) {
+  .era-btn:hover,
+  .era-btn:focus-visible {
+    --btn-text-c: var(--btn-paper);
+    --btn-bg-t: 0%;
+    --btn-bg-br: 0%;
+  }
+}
+/* Solid variant for the header Contact button: starts filled, fill drains upward on hover */
+.era-btn-solid {
+  --btn-bg-t: 0%;
+  --btn-bg-br: 0%;
+  --btn-text-c: var(--btn-paper);
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 992px) {
+  .era-btn-solid:hover,
+  .era-btn-solid:focus-visible {
+    --btn-text-c: var(--btn-ink);
+    --btn-bg-t: -100%;
+    --btn-bg-br: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .era-btn-fill,
+  .era-btn-label-text,
+  .era-btn-ico-wrap {
+    transition-duration: 0.01s;
+  }
+}
+
+/* Envelope buttons sit on the envelope paper tone */
+.envelope-buttons .era-btn {
+  --btn-paper: var(--surface-envelope);
+}
