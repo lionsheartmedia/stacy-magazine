@@ -530,7 +530,7 @@ export function MagazineExperience({ kissPng = false }: { kissPng?: boolean }) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setMenuOpen(false);
     };
-    const mq = window.matchMedia("(min-width: 768px)");
+    const mq = window.matchMedia("(min-width: 1024px)");
     const onMq = () => mq.matches && setMenuOpen(false);
     window.addEventListener("keydown", onKey);
     mq.addEventListener("change", onMq);
@@ -559,7 +559,7 @@ export function MagazineExperience({ kissPng = false }: { kissPng?: boolean }) {
             {MASTHEAD}
           </a>
 
-          <nav aria-label="Magazine sections" className="hidden items-center gap-7 md:flex">
+          <nav aria-label="Magazine sections" className="hidden items-center gap-7 lg:flex">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
@@ -577,7 +577,7 @@ export function MagazineExperience({ kissPng = false }: { kissPng?: boolean }) {
           </nav>
 
           <div className="flex items-center gap-3">
-            <span data-nav-item="" className="inline-flex md:hidden">
+            <span data-nav-item="" className="inline-flex lg:hidden">
               <button
                 type="button"
                 aria-expanded={menuOpen}
@@ -603,7 +603,7 @@ export function MagazineExperience({ kissPng = false }: { kissPng?: boolean }) {
           ref={menuRef}
           id="mobile-contents"
           style={{ display: "none" }}
-          className="absolute inset-x-0 top-full border-b border-[var(--rule-hairline)] bg-[var(--surface-table)] md:hidden"
+          className="absolute inset-x-0 top-full border-b border-[var(--rule-hairline)] bg-[var(--surface-table)] lg:hidden"
         >
           <nav aria-label="Contents" className="mx-auto max-w-[1360px] px-5 py-2">
             <p data-menu-row="" className="border-b border-[var(--rule-hairline)] py-3 text-[16px] tracking-[0.06em] uppercase text-[var(--ink-muted)]">
