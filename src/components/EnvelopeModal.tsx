@@ -64,7 +64,7 @@ export function EnvelopeModal({ open, onClose, kissPng = false }: EnvelopeModalP
       if (prefersReduced) {
         gsap.set(cardEl, { scale: 1, rotateX: 0, yPercent: 0, rotate: 0, opacity: 1 });
         gsap.set(overlayEl, { opacity: 1 });
-        if (kissEl) gsap.set(kissEl, { scale: 1, opacity: 1 });
+        if (kissEl) gsap.set(kissEl, { scale: 1, opacity: 0.7 });
         return;
       }
 
@@ -99,7 +99,7 @@ export function EnvelopeModal({ open, onClose, kissPng = false }: EnvelopeModalP
           { scale: 1.22, opacity: 0 },
           {
             scale: 1,
-            opacity: 1,
+            opacity: 0.7,
             duration: 0.55,
             delay: 0.58,
             ease: "eraOut",
@@ -184,12 +184,14 @@ ${message}`
       <div
         ref={containerRef}
         data-modal-container=""
-        className="envelope-flap-lines envelope-buttons relative z-10 w-full max-w-[1080px] overflow-hidden bg-[var(--surface-envelope)] text-[var(--ink-primary)] shadow-[var(--shadow-envelope)] md:aspect-[2/1]"
+        className="envelope-photo-modal envelope-buttons relative z-10 w-full max-w-[1080px] overflow-hidden bg-[var(--surface-envelope)] text-[var(--ink-primary)] shadow-[var(--shadow-envelope)] md:aspect-[1600/1156]"
       >
-        {/* Subtle envelope inner border */}
-        <div
+        {/* Photographed stationery envelope, behind the note */}
+        <img
+          src="/images/envelope.webp"
+          alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute inset-3 border border-[var(--rule-hairline)] sm:inset-4"
+          className="envelope-photo-bg pointer-events-none absolute inset-0 h-full w-full object-cover"
         />
 
         {/* Circular close button (top-right, matching era-publish) */}

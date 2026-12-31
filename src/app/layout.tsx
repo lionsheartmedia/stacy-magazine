@@ -3,14 +3,14 @@ import localFont from "next/font/local";
 import { MASTHEAD } from "@/lib/issue";
 import "./globals.css";
 
-const theMoonDisplay = localFont({
-  src: "../../public/fonts/TheMoon-Regular.otf",
+const eraDisplay = localFont({
+  src: "../../public/fonts/AmbroiseFrancoisStd-Regular.woff2",
   variable: "--font-display",
   display: "swap",
 });
 
-const theMoonScript = localFont({
-  src: "../../public/fonts/TheMoon-Script.otf",
+const eraScript = localFont({
+  src: "../../public/fonts/SloopScriptThree-Regular.woff2",
   variable: "--font-script",
   display: "swap",
 });
@@ -38,7 +38,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${theMoonDisplay.variable} ${theMoonScript.variable} ${maisonNeue.variable}`}
+      className={`${eraDisplay.variable} ${eraScript.variable} ${maisonNeue.variable}`}
     >
       <body className="font-body antialiased selection:bg-[#141414] selection:text-[#faf9f6]">
         {children}

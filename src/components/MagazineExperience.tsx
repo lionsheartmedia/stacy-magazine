@@ -148,12 +148,29 @@ export function MagazineExperience({ kissPng = false }: { kissPng?: boolean }) {
           once: true,
         });
 
+        // SplitText masks ship with inline overflow: clip, which shears script swashes
+        // and leaves hairline seams between masthead letters. Give every mask room
+        // (padding cancelled by negative margin) and clip only vertically while the
+        // rise plays; once it lands, drop the clip entirely.
+        const padMasks = (s: SplitText) => {
+          s.masks.forEach((m) => {
+            const mask = m as HTMLElement;
+            mask.classList.add("glyph-mask");
+            mask.style.overflow = "visible";
+            mask.style.background = "transparent";
+          });
+        };
+        const openMasks = (s: SplitText) => {
+          s.masks.forEach((m) => (m as HTMLElement).classList.add("glyph-mask-open"));
+        };
+
         // Masked character rise for display headlines
         const charsRise = (el: HTMLElement, tl?: gsap.core.Timeline, at: number | string = 0, trig?: Element | string) => {
           const s = SplitText.create(el, { type: "chars", mask: "chars" });
           splits.push(s);
+          padMasks(s);
           gsap.set(el, { opacity: 1 });
-          const vars = { yPercent: 115, duration: 1.2, stagger: 0.045, ease: "expo.out" };
+          const vars = { yPercent: 115, duration: 1.2, stagger: 0.045, ease: "expo.out", onComplete: () => openMasks(s) };
           if (tl) tl.from(s.chars, vars, at);
           else gsap.from(s.chars, { ...vars, scrollTrigger: reveal(trig ?? el, "top 84%") });
         };
@@ -169,8 +186,9 @@ export function MagazineExperience({ kissPng = false }: { kissPng?: boolean }) {
           els.forEach((el, i) => {
             const s = SplitText.create(el, { type: "lines", mask: "lines" });
             splits.push(s);
+            padMasks(s);
             gsap.set(el, { opacity: 1 });
-            const vars = { yPercent: 110, duration: 1.1, stagger: 0.08, ease: "expo.out" };
+            const vars = { yPercent: 110, duration: 1.1, stagger: 0.08, ease: "expo.out", onComplete: () => openMasks(s) };
             if (tl) tl.from(s.lines, vars, typeof at === "number" ? at + i * 0.08 : at);
             else gsap.from(s.lines, { ...vars, scrollTrigger: reveal(trig ?? el, "top 86%") });
           });
@@ -227,7 +245,7 @@ export function MagazineExperience({ kissPng = false }: { kissPng?: boolean }) {
 
         heroTl.from(
           "[data-cover-script]",
-          { clipPath: "inset(-20% 100% -30% 0)", duration: 1.3, clearProps: "clipPath" },
+          { clipPath: "inset(-35% 100% -45% -18%)", duration: 1.3, clearProps: "clipPath" },
           0.8
         );
         heroTl.from(
@@ -338,11 +356,13 @@ export function MagazineExperience({ kissPng = false }: { kissPng?: boolean }) {
         qa("[data-script-reveal]").forEach((el) => {
           const s = SplitText.create(el, { type: "lines", mask: "lines" });
           splits.push(s);
+          padMasks(s);
           gsap.set(el, { opacity: 1 });
           gsap.from(s.lines, {
             yPercent: 110,
             duration: 1.1,
             ease: "expo.out",
+            onComplete: () => openMasks(s),
             scrollTrigger: reveal(el, "top 86%"),
           });
         });
@@ -354,12 +374,14 @@ export function MagazineExperience({ kissPng = false }: { kissPng?: boolean }) {
         qa("[data-split-lines]").forEach((el) => {
           const s = SplitText.create(el, { type: "lines", mask: "lines" });
           splits.push(s);
+          padMasks(s);
           gsap.set(el, { opacity: 1 });
           gsap.from(s.lines, {
             yPercent: 110,
             duration: 1.1,
             stagger: 0.08,
             ease: "expo.out",
+            onComplete: () => openMasks(s),
             scrollTrigger: reveal(el, "top 86%"),
           });
         });
@@ -652,7 +674,7 @@ export function MagazineExperience({ kissPng = false }: { kissPng?: boolean }) {
             data-cover-card=""
             className="cover-card relative w-full max-w-[820px] bg-[var(--surface-pure)] md:p-6"
           >
-            <div className="cover-frame relative aspect-[3/4] w-full overflow-hidden bg-[#161616]">
+            <div className="cover-frame cover-pale relative aspect-[3/4] w-full overflow-hidden bg-[#161616]">
               {/* Full-bleed monochrome beauty portrait */}
               <div className="cover-photo-wrap">
                 <div data-cover-parallax="" className="cover-photo-parallax">
@@ -668,7 +690,7 @@ export function MagazineExperience({ kissPng = false }: { kissPng?: boolean }) {
               {/* Subtle top & bottom dark print contrast scrims (zero color gradients) */}
               <div
                 aria-hidden="true"
-                className="cover-scrim pointer-events-none absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-black/72"
+                className="cover-scrim pointer-events-none absolute inset-0"
               />
 
               {/* Cover typography overlay */}
@@ -683,7 +705,7 @@ export function MagazineExperience({ kissPng = false }: { kissPng?: boolean }) {
                   </h1>
                   <p
                     data-cover-script=""
-                    className="cover-subtitle font-script -mt-2 pr-2 text-right text-[clamp(30px,5.2vw,60px)] leading-none text-white sm:-mt-4 sm:pr-4"
+                    className="cover-subtitle font-script mt-4 pr-2 text-right text-[clamp(30px,5.2vw,60px)] leading-none text-white sm:mt-5 sm:pr-4"
                   >
                     {ISSUE_META.subtitle}
                   </p>
@@ -1177,18 +1199,17 @@ export function MagazineExperience({ kissPng = false }: { kissPng?: boolean }) {
                 type="button"
                 data-contact-envelope-card=""
                 onClick={() => setEnvelopeOpen(true)}
-                aria-label="Open the envelope"
-                className="envelope-flap-lines group relative block aspect-[2/1] w-full max-w-[540px] cursor-pointer border border-[var(--rule-strong)] bg-[var(--surface-envelope)] text-center transition-transform duration-500 ease-out hover:-translate-y-2"
+                aria-label="Write to the editors"
+                className="envelope-photo-card group relative block aspect-[1600/1156] w-full max-w-[540px] cursor-pointer text-center transition-transform duration-500 ease-out hover:-translate-y-2"
               >
-                <div
+                <img
+                  src="/images/envelope.webp"
+                  alt=""
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-3 border border-[var(--rule-hairline)]"
+                  className="pointer-events-none absolute inset-0 h-full w-full object-contain"
                 />
                 <span data-contact-kiss="" className="kiss-on-flap">
                   <LipstickKiss png={kissPng} className="kiss-contact" />
-                </span>
-                <span className="absolute inset-x-0 bottom-[9%] font-display text-[28px] tracking-[0.08em] uppercase text-[var(--ink-primary)]">
-                  Open the Envelope
                 </span>
               </button>
             </div>

@@ -19,7 +19,7 @@ function ensureEase() {
  * Label roll copied from era-publish initNavItemHover (submit carries hover-nav-item):
  * first label chars: yPercent 0 -> -100, opacity 1 -> 0
  * second label chars: yPercent 100 -> 0, opacity 0 -> 1
- * duration durM 0.8s, ease "Ease", stagger distributed across 2*stagger (0.2s) by char x-position.
+ * duration durM 0.55s, ease "Ease", stagger distributed across 2*stagger (0.1375s) by char x-position.
  */
 function useEraLabelRoll<T extends HTMLElement>(ref: React.RefObject<T | null>) {
   useEffect(() => {
@@ -44,14 +44,14 @@ function useEraLabelRoll<T extends HTMLElement>(ref: React.RefObject<T | null>) 
     };
 
     const enter = () => {
-      const st = byX(0.2);
-      gsap.fromTo(a.chars, { opacity: 1, yPercent: 0 }, { opacity: 0, yPercent: -100, duration: 0.8, ease: "eraEase", stagger: st, overwrite: true, force3D: true });
-      gsap.fromTo(b.chars, { yPercent: 100, opacity: 0 }, { opacity: 1, yPercent: 0, duration: 0.8, ease: "eraEase", stagger: st, overwrite: true, force3D: true });
+      const st = byX(0.1375);
+      gsap.fromTo(a.chars, { opacity: 1, yPercent: 0 }, { opacity: 0, yPercent: -100, duration: 0.55, ease: "eraEase", stagger: st, overwrite: true, force3D: true });
+      gsap.fromTo(b.chars, { yPercent: 100, opacity: 0 }, { opacity: 1, yPercent: 0, duration: 0.55, ease: "eraEase", stagger: st, overwrite: true, force3D: true });
     };
     const leave = () => {
-      const st = byX(0.2);
-      gsap.to(a.chars, { opacity: 1, yPercent: 0, duration: 0.8, ease: "eraEase", stagger: st, overwrite: true, force3D: true });
-      gsap.to(b.chars, { opacity: 0, yPercent: 100, duration: 0.8, ease: "eraEase", stagger: st, overwrite: true, force3D: true });
+      const st = byX(0.1375);
+      gsap.to(a.chars, { opacity: 1, yPercent: 0, duration: 0.55, ease: "eraEase", stagger: st, overwrite: true, force3D: true });
+      gsap.to(b.chars, { opacity: 0, yPercent: 100, duration: 0.55, ease: "eraEase", stagger: st, overwrite: true, force3D: true });
     };
     el.addEventListener("mouseenter", enter);
     el.addEventListener("mouseleave", leave);

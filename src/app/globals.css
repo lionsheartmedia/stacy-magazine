@@ -199,12 +199,27 @@ body {
   pointer-events: none;
 }
 .kiss-contact {
-  width: 140px;
-  height: 105px;
+  width: 224px;
+  height: 168px;
 }
 .kiss-modal {
-  width: 140px;
-  height: 105px;
+  width: 224px;
+  height: 168px;
+}
+/* Bigger kiss, tilted and faded, sitting on the photographed flap point */
+.kiss-on-flap {
+  top: 68%;
+}
+.kiss-contact,
+.kiss-modal {
+  opacity: 0.7;
+  transform: rotate(-14deg);
+}
+.envelope-photo-card {
+  filter: drop-shadow(0 18px 28px rgba(20, 18, 15, 0.16));
+}
+.envelope-photo-bg {
+  object-position: center 42%;
 }
 .kiss-print-png {
   mix-blend-mode: normal;
@@ -213,6 +228,7 @@ body {
 /* "Write to Us": upright, 64px desktop / 48px mobile, clear of the inner border */
 .envelope-title {
   font-size: 64px;
+  white-space: nowrap;
 }
 
 /* Mobile / tablet under md */
@@ -231,8 +247,8 @@ body {
   }
   .kiss-modal,
   .kiss-contact {
-    width: 112px;
-    height: 84px;
+    width: 179px;
+    height: 134px;
   }
 }
 
@@ -336,9 +352,9 @@ textarea:focus-visible {
   display: block;
 }
 
-/* era-publish [hover-btn] fill: rises from the bottom, radius 100% -> 0, 0.8s cubic-bezier(0.76,0,0.24,1) */
+/* era-publish [hover-btn] fill: rises from the bottom, radius 100% -> 0, 0.55s cubic-bezier(0.76,0,0.24,1) */
 .era-btn {
-  --btn-dur: 0.8s;
+  --btn-dur: 0.55s;
   --btn-ease: cubic-bezier(0.76, 0, 0.24, 1);
   --btn-ink: var(--ink-primary);
   --btn-paper: var(--surface-page);
@@ -506,10 +522,10 @@ textarea:focus-visible {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
   .envelope-grid > :first-child {
-    padding-right: 88px;
+    padding-right: 150px;
   }
   .envelope-grid .envelope-form {
-    padding-left: 88px;
+    padding-left: 150px;
   }
   .envelope-spacer {
     display: none;
@@ -519,12 +535,56 @@ textarea:focus-visible {
 /* Mobile envelope: the form starts below the kiss on the flap point (card grows, flap point follows) */
 @media (max-width: 767px) {
   .envelope-grid .envelope-form {
-    margin-top: 186px;
+    margin-top: 250px;
   }
   /* Tall envelope on phones: let the modal scroll instead of clipping the card */
   [data-modal-cta="contact-envelope"] {
     overflow-y: auto;
     align-items: flex-start;
+  }
+  /* Phone modal: show the envelope at its own ratio across the top, kiss on its flap,
+     and start the note and form below the envelope so the kiss never covers a field. */
+  .envelope-photo-modal .envelope-photo-bg {
+    inset: 0 0 auto 0;
+    height: auto;
+    aspect-ratio: 1600 / 1156;
+    object-fit: cover;
+    object-position: center;
+  }
+  .envelope-photo-modal .kiss-on-flap {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1600 / 1156;
+    transform: none;
+  }
+  .envelope-photo-modal .kiss-on-flap .kiss-modal {
+    position: absolute;
+    left: 50%;
+    top: 68%;
+    translate: -50% -50%;
+  }
+  .envelope-photo-modal .envelope-grid {
+    padding-top: calc(100% / 1.384 + 28px);
+  }
+  .envelope-photo-modal .envelope-grid .envelope-title {
+    position: absolute;
+    top: 28px;
+    left: 28px;
+  }
+  .envelope-photo-modal .envelope-grid .envelope-form {
+    margin-top: 8px;
+  }
+}
+
+/* Tablet modal: the right column is narrow, so give the email placeholder room */
+@media (min-width: 768px) and (max-width: 900px) {
+  .envelope-photo-modal .envelope-grid {
+    padding-right: 28px;
+  }
+  .envelope-grid .envelope-form {
+    padding-left: 120px;
   }
 }
 
@@ -538,4 +598,46 @@ textarea:focus-visible {
     margin-left: 20px;
     margin-right: 20px;
   }
+}
+
+
+/* SplitText glyph masks: room for swashes and side bearings, no painted background.
+   Overflow is forced visible (SplitText sets overflow: clip inline). During the rise,
+   clip-path hides only what is above or below the line; after it lands the clip is removed. */
+.glyph-mask {
+  overflow: visible !important;
+  background: none !important;
+  background-color: transparent !important;
+  padding: 0.22em 0.6em 0.48em 0.6em;
+  margin: -0.22em -0.6em -0.48em -0.6em;
+  clip-path: inset(0 -2% 0 -2%);
+}
+.glyph-mask-open {
+  clip-path: none !important;
+}
+
+/* Cover script: left swash of the first letter sits outside the content box */
+.cover-subtitle {
+  padding-left: 0.55em;
+  margin-left: -0.55em;
+  overflow: visible;
+}
+/* Sloop ascenders and the masthead swashes reach past their line boxes */
+@media (min-width: 768px) {
+  .cover-subtitle {
+    margin-top: 2.75rem;
+  }
+}
+
+/* Pale white-suit cover: dark type, no dark scrim */
+.cover-pale .cover-overlay,
+.cover-pale .cover-overlay .text-white,
+.cover-pale .cover-overlay [class*="text-white"] {
+  color: #141414;
+}
+.cover-pale .cover-colophon {
+  border-top-color: rgba(20, 20, 20, 0.35);
+}
+.cover-pale .cover-scrim {
+  background: none;
 }

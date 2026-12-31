@@ -14,7 +14,7 @@ export const ISSUE_META = {
 export const COVER_COPY = {
   folio: "01",
   image: "/images/cover.jpg",
-  imageAlt: "Black-and-white close-up editorial beauty portrait for the cover",
+  imageAlt: "Black-and-white cover portrait in a white tailored suit, black silk scarf, leather gloves and sunglasses",
   leftLines: ["THE NEW", "FACE OF", "ELEGANCE"],
   rightHeadline: ["THE POWER", "ISSUE"],
   rightQuote: "STYLE IS ABOUT INSTINCT. REAL FASHION NEVER WHISPERS.",
@@ -46,7 +46,7 @@ export const INDEX_COPY = {
       page: "P. 01",
       target: "#cover",
       image: "/images/cover.jpg",
-      alt: "Cover beauty portrait preview",
+      alt: "Cover portrait in a white tailored suit and sunglasses",
     },
     {
       number: "02",
@@ -102,7 +102,7 @@ export const SEASON_COPY = {
   headline: "SEASON",
   subhead: "TRENDS 2026",
   image: "/images/season.jpg",
-  imageAlt: "Editorial monochrome portrait in tailored ivory",
+  imageAlt: "White tailored suit, black silk scarf and gloves, tilting sunglasses down",
   verticalCredit: "PHOTOGRAPHED FOR STACY",
   pullQuote: "She walks not to be seen, but to be felt.",
   paragraphs: [
@@ -139,7 +139,7 @@ export const LOOKBOOK_COPY = {
   folio: "05",
   scriptPrefix: "Monochrome Studies",
   headline: "LOOKBOOK",
-  lead: "Eight plates in satin, ivory, tailoring and straw, shot in hard studio light, and one afternoon under an oak.",
+  lead: "Ten plates in satin, ivory, tailoring, straw and a white suit, shot in hard studio light, and one afternoon under an oak.",
   frames: [
     {
       id: "plate-01",
@@ -163,7 +163,7 @@ export const LOOKBOOK_COPY = {
       id: "plate-03",
       number: "PLATE 03",
       title: "Velvet Contrast",
-      caption: "Tailored jacket, seated in a leopard-print armchair.",
+      caption: "Tailored jacket, leaning forward in a leopard-print armchair.",
       image: "/images/gallery-03.jpg",
       alt: "Tailored jacket on a leopard armchair, plate 03",
       aspect: "aspect-[3/4]",
@@ -182,7 +182,7 @@ export const LOOKBOOK_COPY = {
       id: "plate-05",
       number: "PLATE 05",
       title: "Black Tuxedo Blazer",
-      caption: "Black tuxedo blazer",
+      caption: "Black tuxedo, seated and leaning forward",
       image: "/images/extra-01.jpg",
       alt: "Black tuxedo blazer, plate 05",
       aspect: "aspect-[3/4]",
@@ -191,9 +191,9 @@ export const LOOKBOOK_COPY = {
       id: "plate-06",
       number: "PLATE 06",
       title: "Birdcage Veil",
-      caption: "Birdcage veil and sheer gloves",
+      caption: "Birdcage veil over a strapless velvet dress",
       image: "/images/extra-02.jpg",
-      alt: "Birdcage veil and sheer gloves, plate 06",
+      alt: "Birdcage veil over a strapless velvet dress, plate 06",
       aspect: "aspect-[3/4]",
     },
     {
@@ -209,20 +209,38 @@ export const LOOKBOOK_COPY = {
       id: "plate-08",
       number: "PLATE 08",
       title: "Black Satin Gown",
-      caption: "Black satin gown",
+      caption: "Black satin halter gown, seated on a leather bench",
       image: "/images/extra-04.jpg",
       alt: "Black satin gown, plate 08",
+      aspect: "aspect-[3/4]",
+    },
+    {
+      id: "plate-09",
+      number: "PLATE 09",
+      title: "Over the Lenses",
+      caption: "White tailored suit and black silk scarf, looking over lowered sunglasses.",
+      image: "/images/white-suit-02.jpg",
+      alt: "White tailored suit, looking over lowered sunglasses, plate 09",
+      aspect: "aspect-[3/4]",
+    },
+    {
+      id: "plate-10",
+      number: "PLATE 10",
+      title: "Ivory Tailoring",
+      caption: "White tailored suit, biting the temple of her sunglasses.",
+      image: "/images/white-suit-03.jpg",
+      alt: "White tailored suit, sunglasses held to the lips, plate 10",
       aspect: "aspect-[3/4]",
     },
   ] as LookbookFrame[],
 };
 
 export const LOOKBOOK_BAND = {
-  number: "PLATE 09",
+  number: "PLATE 11",
   title: "Under the Oak",
-  caption: "Long coat, white tee and flared jeans, leaning on an oak above rolling hills.",
+  caption: "Long coat, white tee and flared jeans, seated at the base of an oak above rolling hills.",
   image: "/images/index-03.jpg",
-  alt: "Leaning on a large oak on rolling hills in a long coat, white tee and flared jeans",
+  alt: "Seated at the base of a large oak on rolling hills in a long coat, white tee and flared jeans",
 } as const;
 
 export const CONTACT_COPY = {
