@@ -527,3 +527,15 @@ textarea:focus-visible {
     align-items: flex-start;
   }
 }
+
+/* Lookbook closing band runs edge to edge of the spread. */
+@media (max-width: 767px) {
+  .lookbook-band {
+    margin-left: -20px;
+    margin-right: -20px;
+  }
+  .lookbook-band figcaption {
+    margin-left: 20px;
+    margin-right: 20px;
+  }
+}

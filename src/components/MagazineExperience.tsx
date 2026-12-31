@@ -11,6 +11,7 @@ import {
   INDEX_COPY,
   ISSUE_META,
   LOOKBOOK_COPY,
+  LOOKBOOK_BAND,
   MASTHEAD,
   PHOTO_CREDIT,
   POWER_COPY,
@@ -1115,6 +1116,30 @@ export function MagazineExperience({ kissPng = false }: { kissPng?: boolean }) {
               </figure>
             ))}
           </div>
+
+          {/* Full-bleed landscape band: the oak on rolling hills */}
+          <figure className="lookbook-band relative mt-16 -mx-9 md:mt-24">
+            <div data-reveal-frame="" className="relative aspect-[16/9] w-full overflow-hidden bg-[var(--surface-block)]">
+              <img
+                src={LOOKBOOK_BAND.image}
+                alt={LOOKBOOK_BAND.alt}
+                className="editorial-photo h-full w-full object-cover"
+              />
+            </div>
+            <figcaption data-caption-reveal="" className="mx-9 mt-4 flex items-baseline justify-between gap-4 border-t border-[var(--rule-hairline)] pt-3">
+              <div>
+                <span className="block font-display text-[26px] leading-tight text-[var(--ink-primary)]">
+                  {LOOKBOOK_BAND.title}
+                </span>
+                <span className="mt-1 block text-[16px] leading-[1.5] text-[var(--ink-muted)]">
+                  {LOOKBOOK_BAND.caption}
+                </span>
+              </div>
+              <span className="shrink-0 text-[16px] tracking-[0.16em] uppercase text-[var(--ink-muted)]">
+                {LOOKBOOK_BAND.number}
+              </span>
+            </figcaption>
+          </figure>
         </section>
 
         {/* ================================================================

@@ -139,7 +139,7 @@ export const LOOKBOOK_COPY = {
   folio: "05",
   scriptPrefix: "Monochrome Studies",
   headline: "LOOKBOOK",
-  lead: "Eight plates in satin, ivory, tailoring and straw, shot in hard studio light.",
+  lead: "Eight plates in satin, ivory, tailoring and straw, shot in hard studio light, and one afternoon under an oak.",
   frames: [
     {
       id: "plate-01",
@@ -216,6 +216,14 @@ export const LOOKBOOK_COPY = {
     },
   ] as LookbookFrame[],
 };
+
+export const LOOKBOOK_BAND = {
+  number: "PLATE 09",
+  title: "Under the Oak",
+  caption: "Long coat, white tee and flared jeans, leaning on an oak above rolling hills.",
+  image: "/images/index-03.jpg",
+  alt: "Leaning on a large oak on rolling hills in a long coat, white tee and flared jeans",
+} as const;
 
 export const CONTACT_COPY = {
   folio: "06",
